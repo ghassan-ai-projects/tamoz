@@ -18,7 +18,7 @@ module SQLiteHarnessCoverage
   ENQUEUE_NEW = %w[
     request.enqueue.time request.enqueue.thread request.enqueue.tombstone
     request.enqueue.namespace request.enqueue.existing request.enqueue.sequence
-    request.enqueue.insert request.transition.index request.transition.insert
+    request.enqueue.insert request.transition.index request.transition.insert request.change.insert
     request.enqueue.advance request.enqueue.result
   ].freeze
   ENQUEUE_DUPLICATE = %w[
@@ -30,7 +30,7 @@ module SQLiteHarnessCoverage
     request.claim.candidates
   ].freeze
   CLAIM_TAIL = %w[
-    request.claim.update request.transition.index request.transition.insert
+    request.claim.update request.transition.index request.transition.insert request.change.insert
     request.claim.result
   ].freeze
   CLAIM_TURN = (CLAIM_BASE + CLAIM_TAIL).freeze
@@ -38,21 +38,21 @@ module SQLiteHarnessCoverage
   CLAIM_REDIRECT = (CLAIM_BASE + %w[request.claim.redirect_target request.claim.cancellation_generation] +
                     CLAIM_TAIL).freeze
   CLAIM_STALE = (CLAIM_BASE + %w[request.claim.latest_checkpoint request.terminal_fail request.transition.index
-                                 request.transition.insert request.claim.result]).freeze
+                                 request.transition.insert request.change.insert request.claim.result]).freeze
   RECOVER = %w[
     request.recover.time request.recover.lease.thread request.recover.lease.row
     request.recover.row request.recover.earlier request.recover.update
-    request.transition.index request.transition.insert request.recover.result
+    request.transition.index request.transition.insert request.change.insert request.recover.result
   ].freeze
   RECOVER_STALE = %w[request.recover.time request.recover.lease.thread
                      request.recover.lease.row request.recover.row
                      request.recover.earlier request.recover.latest_checkpoint
                      request.terminal_fail request.transition.index
-                     request.transition.insert request.recover.result].freeze
+                     request.transition.insert request.change.insert request.recover.result].freeze
   TRANSITION = %w[
     request.transition.time request.transition.lease.thread
     request.transition.lease.row request.commit.row request.commit.update
-    request.transition.index request.transition.insert request.transition.result
+    request.transition.index request.transition.insert request.change.insert request.transition.result
   ].freeze
   REDIRECT_READY = %w[request.redirect_ready.time request.redirect_ready.lease.thread
                       request.redirect_ready.lease.row request.redirect_ready.effects].freeze
@@ -68,7 +68,7 @@ module SQLiteHarnessCoverage
   ].freeze
   REQUEST_COMMIT = %w[
     request.commit.row request.commit.update request.transition.index
-    request.transition.insert
+    request.transition.insert request.change.insert
   ].freeze
   COMMIT_START = (COMMIT + %w[checkpoint.commit.insert checkpoint.commit.advance]).freeze
   COMMIT_ADVANCE = (COMMIT + %w[checkpoint.commit.base checkpoint.commit.insert

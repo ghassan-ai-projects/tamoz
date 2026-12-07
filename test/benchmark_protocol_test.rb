@@ -24,7 +24,8 @@ class BenchmarkProtocolTest < Minitest::Test
   # 2026-10-01 bump: the tamoz-skills gem and its dependents join the lockfile.
   # 2026-10-09 bump: the new tamoz-talk gem in the lockfile.
   # 2026-10-27 bump: the episode graph gains the playbook draft route (graph version 5).
-  COMMITTED_SHA256 = "b5c645f4d1422d6415e78dbf12e8416dbb56c1c342d03750a38f69ecaf2ee14a"
+  # 2026-12-07 bump: the 1.0.0.rc.1 versions, then the Studio requests change (json_schemer in tamoz-harness).
+  COMMITTED_SHA256 = "e33cc0241044ec3248ac756694ca19968ec45e17f98dfa7def22351de7f615ee"
 
   STOP_RULES = %w[
     truth_leak holdout_access fixture_or_fake_provider

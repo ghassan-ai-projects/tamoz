@@ -113,6 +113,25 @@ module Tamoz
         Outcome.new(text: "Report not accepted: #{e.message}", update: {})
       end
 
+      # A declared result ends the turn like a report: its summary is the answer and its document is kept beside it.
+      def return_result(state, call)
+        kind = @work.settings.result
+        finishing(state) do
+          summary, document = kind.parse(call.arguments)
+          verification = SessionRecords.build(
+            'verification', answer: summary, satisfied: true, configured_check_passed: false,
+                            evidence: ["a #{kind.name} that meets its declared schema"],
+                            terminal_reason: 'returned_result',
+                            result: { 'kind' => kind.name, 'document' => document,
+                                      'schema_digest' => kind.schema_digest }
+          )
+          Outcome.new(text: 'Result accepted.',
+                      update: { verification:, terminal_reason: 'returned_result', next_node: 'terminal' })
+        end
+      rescue Harness::ReportError => e
+        Outcome.new(text: "Result not accepted: #{e.message}", update: {})
+      end
+
       private
 
       def configured_checks

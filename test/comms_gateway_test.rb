@@ -682,7 +682,7 @@ class CommsGatewayTest < Minitest::Test
       turn_request_id = history.first.request_id
       row = store.__send__(:read, 'test.gateway.cancel.stamp') do |txn|
         txn.first('test.gateway.cancel.stamp', <<~SQL, [turn_request_id])
-          SELECT cancellation_requested_at_ms FROM tamoz_comms_requests WHERE request_id = ?
+          SELECT cancellation_requested_at_ms FROM tamoz_requests WHERE namespace = '[]' AND request_id = ?
         SQL
       end
 
@@ -772,8 +772,8 @@ class CommsGatewayTest < Minitest::Test
   def cancellation_stamped_count(store, thread_id)
     store.__send__(:read, 'test.gateway.cancel.stamp.count') do |txn|
       txn.scalar('test.gateway.cancel.stamp.count', <<~SQL, [thread_id]).to_i
-        SELECT COUNT(*) FROM tamoz_comms_requests
-        WHERE thread_id = ? AND cancellation_requested_at_ms IS NOT NULL
+        SELECT COUNT(*) FROM tamoz_requests
+        WHERE thread_id = ? AND namespace = '[]' AND cancellation_requested_at_ms IS NOT NULL
       SQL
     end
   end

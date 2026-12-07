@@ -10,11 +10,11 @@ module TamozSQLiteOracle
   VERSION = 1
   APPLICATION_ID = 1_413_565_786
   # The oracle is a second, independent read-only verifier: the schema it accepts is pinned here, by version
-  # and by the checksum of the one migration that builds it (gems/tamoz-sqlite/migrations/0027.sql), not read
+  # and by the checksum of the one migration that builds it (gems/tamoz-sqlite/migrations/0028.sql), not read
   # from the migrator. It must agree with the migrated schema or every scenario database is schema_invalid.
-  SCHEMA_VERSION = 27
+  SCHEMA_VERSION = 28
   SCHEMA_CHECKSUM =
-    "69a5bb2bd2818af08c8d85e67da922c906cf2c23f22a2b09e0dbaf7d217941b8"
+    "44000f7a981496d1e28ecefdeb0c4de5885bd6fb8dd5070d62eab5c6f424d6f8"
   MAX_PATH_BYTES = 4_096
   MAX_DATABASE_BYTES = 256 * 1024 * 1024
   MAX_ROWS = 256

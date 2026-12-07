@@ -382,9 +382,9 @@ module Tamoz
         nil
       end
 
-      def view(thread:)
+      def view(thread:, checkpoint_id: nil)
         app = app_for_thread(thread)
-        snapshot = app.state(thread:)
+        snapshot = app.state(thread:, checkpoint_id:)
         state = SessionRecords.load_state!(snapshot.state)
         enforce_graph_binding!(thread, state)
         status = lifecycle_status(snapshot.status, blocked: state[:blocked])

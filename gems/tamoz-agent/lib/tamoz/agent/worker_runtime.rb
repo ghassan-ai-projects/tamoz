@@ -66,6 +66,7 @@ module Tamoz
         @routing = normalize_routing(routing)
         @harness = harness.transform_keys(&:to_sym)
         @harness[:subagents] ||= directory.subagents
+        @harness[:result] ||= directory.result_kind
 
         # The channel projection is nil-safe by default (ADR-042): a worker
         # without a comms surface delivers nothing and never raises.
@@ -105,6 +106,12 @@ module Tamoz
       # separately so the worker reads the inbox through exactly the codec the
       # sessions write it with.
       def checkpoints = metadata_session.app.checkpointer
+
+      def backup(destination, **)
+        @adapter.backup(destination, **)
+      rescue Tamoz::SQLite::Error, Tamoz::ConfigurationError => e
+        raise Error, "backup failed: #{e.message}"
+      end
 
       def schedule_store
         @schedule_store ||= @adapter.bind_schedule_store(checkpoints)
@@ -414,10 +421,12 @@ module Tamoz
         end
       end
 
+      MODEL_CALL_OPERATIONS = %w[model.generate model.converse].freeze
+
       def budget_usage(thread_id)
         durable("budget usage for #{thread_id.inspect}") do
           model_calls = checkpoints.effect_census.count do |row|
-            row[:thread_id] == thread_id && row[:operation].to_s.start_with?("model.generate")
+            row[:thread_id] == thread_id && row[:operation].to_s.start_with?(*MODEL_CALL_OPERATIONS)
           end
           {"model_calls" => model_calls, "wall_clock_seconds" => occurrence_age_seconds(thread_id)}
         end
@@ -457,6 +466,12 @@ module Tamoz
                  {"thread_id" => thread_id, "occurrence_id" => occurrence_id,
                   "budget" => budget, "detail" => String(detail)[0, 500],
                   "stopped_at" => Time.now.utc.iso8601})
+        end
+      end
+
+      def budget_exhaustion(thread_id, request_id)
+        durable("budget exhaustion for #{thread_id.inspect}/#{request_id.inspect}") do
+          record(BUDGET_EXHAUSTIONS, "#{thread_id}/#{request_id}")
         end
       end
 
@@ -993,6 +1008,8 @@ module Tamoz
         local_toolbox.names.sort.freeze
       end
 
+      WORK_LIMITS = %w[max_model_calls max_tool_calls max_seconds].freeze
+
       private
 
       def scheduled_work_document(schedule, occurrence, grant)
@@ -1123,8 +1140,27 @@ module Tamoz
           child_task_runtime: self,
           mcp:,
           routing: @routing,
-          harness: @harness
+          harness: @harness.merge(profile_work(resolved, toolbox))
         )
+      end
+
+      # The profile's skill and work-turn limits; a skill whose tree changed under its pinned name refuses the session.
+      def profile_work(resolved, toolbox)
+        work = resolved ? resolved.work : {}
+        limits = work.slice(*WORK_LIMITS)
+        harness = limits.empty? ? {} : {loop_policy: limits}
+        skill = work["skill"]
+        skill ? harness.merge(skill: pinned_skill(skill, toolbox)) : harness
+      end
+
+      def pinned_skill(skill, toolbox)
+        name = skill.fetch("name")
+        found = toolbox.skill_identity(name).fetch("tree_digest")
+        return name if found == skill.fetch("digest")
+
+        raise Error, "profile skill #{name.inspect} is #{found}, not the pinned #{skill.fetch('digest')}"
+      rescue Tamoz::Skills::Error => error
+        raise Error, "profile skill #{name.inspect} cannot be loaded: #{error.message}"
       end
 
       def normalize_routing(routing)

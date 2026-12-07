@@ -187,6 +187,14 @@ module Tamoz
             to_status, fence, Wire.blob(evidence_bytes), now
           ]
         )
+        tx.execute(
+          'request.change.insert',
+          <<~SQL,
+            INSERT INTO tamoz_request_changes(thread_id, namespace, request_id, to_status, created_at_ms)
+            VALUES (?, ?, ?, ?, ?)
+          SQL
+          [thread_id, namespace, request_id, to_status, now]
+        )
       end
 
       private

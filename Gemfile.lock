@@ -183,6 +183,7 @@ PATH
   remote: gems/tamoz-harness
   specs:
     tamoz-harness (1.0.0.rc.1)
+      json_schemer (~> 2.4)
       tamoz-context-engine (= 1.0.0.rc.1)
       tamoz-core (= 1.0.0.rc.1)
 

@@ -78,6 +78,7 @@ module Tamoz
           tools = AuthorityValidator.tools!(hash, path)
           AuthorityValidator.policy!(hash, tools, path)
           EgressValidator.call(hash, path)
+          WorkValidator.call(hash, path)
         end
 
         def verify_outside_root!(expanded_path, canonical_root, path)

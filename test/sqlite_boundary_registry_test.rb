@@ -7,7 +7,7 @@ class SQLiteBoundaryRegistryTest < Minitest::Test
   include DeepFreezeAssertions
 
   REGISTRY_DIGEST =
-    "sha256:f8a3cd8d02b014e53f64ece4663b9b8240fd299130d8d94245f2c8f816c86a01"
+    "sha256:802982ca26afd3af18dc3f5761a2445b708b7a169d186f43a293260207375794"
 
   def test_registry_is_deeply_frozen_unique_and_digest_stable
     registry = boundary_registry
@@ -20,8 +20,9 @@ class SQLiteBoundaryRegistryTest < Minitest::Test
     assert_equal names.uniq, names
     # 23, not 20: the worker added `request.pending_threads` and `effect.census`,
     # and durable routing added `checkpoint.latest_graph_version`, all read-only.
+    # 27: the request change feed and the request cancel stamp (write, read, observe).
     # This count and REGISTRY_DIGEST below are tripwires on the storage boundary.
-    assert_equal 23, names.length
+    assert_equal 27, names.length
     operations.each do |operation|
       templates = operation.fetch("statements").map do |entry|
         entry.fetch("template")

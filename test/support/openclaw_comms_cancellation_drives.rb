@@ -118,7 +118,7 @@ module Tamoz
             raise 'the approval-bearing turn was not admitted durably' unless target
 
             cancel_accepted = cancel_accepted?(fixture, 872)
-            observed = fixture.store.mark_cancellation_observed(thread_id: thread, now: Time.now.utc)
+            observed = fixture.runtime.checkpoints.mark_cancellation_observed(thread_id: thread, now: Time.now.utc)
             clean_stop_facts(fixture, conversation, target, cancel_accepted:, observed:)
           end
         end

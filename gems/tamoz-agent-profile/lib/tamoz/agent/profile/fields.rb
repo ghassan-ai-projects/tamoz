@@ -33,10 +33,11 @@ module Tamoz
       Fields = Data.define(
         :profile_id, :profile_version, :canonical_root, :description,
         :model_roles, :budgets, :checks, :tools_allowed,
-        :policy, :canonical_digest, :suggestion, :pinned, :egress
+        :policy, :canonical_digest, :suggestion, :pinned, :egress, :work
       ) do
         def initialize(pinned: false, **members)
           members[:egress] = nil unless members.key?(:egress)
+          members[:work] = {} unless members.key?(:work)
           super(pinned:, **Profile.deep_freeze(members))
         end
 
@@ -59,7 +60,8 @@ module Tamoz
             canonical_digest: digest,
             suggestion:,
             pinned:,
-            egress: hash['egress']
+            egress: hash['egress'],
+            work: hash['work'] || {}
           )
         end
 

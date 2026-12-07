@@ -83,6 +83,7 @@ module Tamoz
           next_node: 'work_step' }
       end
 
+      # rubocop:disable Metrics/AbcSize -- one case statement routes each tool name to the component that owns it
       def route(state, context, call, cursor)
         case call.fetch('name')
         when 'delegate' then harness_result(state, call, @tools.delegate(state, context, tool_call(call)))
@@ -90,12 +91,15 @@ module Tamoz
           harness_result(state, call, @tools.update_plan(state, context, tool_call(call),
                                                          iteration: state.fetch(:work_step_count)))
         when *WorkTools::DIRECT then harness_result(state, call, @tools.direct(state, context, tool_call(call)))
+        when @work.settings.result&.tool_name then harness_result(state, call,
+                                                                  @tools.return_result(state, tool_call(call)))
         when *WorkResearch::LEAD_TOOLS
           harness_result(state, call, @tools.research(state, context, tool_call(call)))
         when WorkWeb::FINISH then harness_result(state, call, @tools.report_sources(state, tool_call(call)))
         else web_gate(state, context, call, cursor)
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
       # :reek:LongParameterList
       def web_gate(state, context, call, cursor)

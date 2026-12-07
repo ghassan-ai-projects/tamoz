@@ -102,7 +102,7 @@ class CanonicalCrossSurfaceCompositionTest < Minitest::Test
 
     assert_equal 'Stopping…', cancel_reply&.fetch('text')
 
-    observed = fixture.store.mark_cancellation_observed(thread_id: thread, now: @clock)
+    observed = fixture.runtime.checkpoints.mark_cancellation_observed(thread_id: thread, now: @clock)
 
     assert_equal :observed, observed
 

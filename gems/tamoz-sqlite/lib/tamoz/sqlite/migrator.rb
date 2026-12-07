@@ -10,7 +10,7 @@ module Tamoz
       APPLICATION_ID = 0x54414D5A # TAMZ
       # Ordinals are consumed monotonically and never reused. Without an upgrade path (ADR-059) the shipped set is
       # the one migration that builds the whole schema; a schema change replaces it with the next ordinal.
-      CURRENT_VERSION = 27
+      CURRENT_VERSION = 28
 
       # The digest rule generation marker the schema seeds. Bumped by a
       # future forward migration whenever the canonical digest rule changes.

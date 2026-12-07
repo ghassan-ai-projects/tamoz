@@ -10,7 +10,7 @@ class SQLiteScenarioDriverTest < Minitest::Test
   include DeepFreezeAssertions
 
   REGISTRY_DIGEST =
-    "sha256:a2b591135254351bd4893d2a1eef79b10d90000fdc9cc70f92d4595e19a41c07"
+    "sha256:b7a0d8970e27f205e320f6d93920eedb378b034f3385e26b556b2d4c61991ceb"
   DRIVER_DIGEST =
     "sha256:25afc66329481cfa7abaff6aec9d32ebaf8b621eec1cb2f7ebf82dfe9d0bac5d"
 

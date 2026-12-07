@@ -3,7 +3,7 @@
 **Status:** Accepted 2026-10-01
 **Date:** 2026-10-01
 **Tier:** F
-**Implementation:** Complete — for chat stops; the stop watcher runs only when the worker has a comms store
+**Implementation:** Complete
 **Relates to:** [ADR-015](./adr-015-durable-means-synchronous-barrier-commit.md), [ADR-016](./adr-016-every-external-effect-is-journaled-and-ambiguity-stops-as-unknown.md) (what a stop cannot undo), [ADR-005](./adr-005-interrupt-by-throw-not-by-exception.md) (a pause, which is different)
 
 When a user stops a turn, the turn's own next step routes to a typed `cancelled_by_user` terminal,
@@ -21,7 +21,8 @@ lose which effects already happened.
 
 ## Decision
 
-- A user stop (a chat `/cancel`) stamps the request. The worker's `watching_for_stop` turns the stamp
+- A user stop (a chat `/cancel`, or `tamoz queue cancel`) stamps the request in the request inbox, the one path
+  both take. The worker's `watching_for_stop` turns the stamp
   into a per-thread stop token registered in `Tamoz::Cancellation::Stops` for the running turn.
 - The stop is kept out of the graph context. The work loop checks it at its next step and routes to
   the `cancelled_by_user` terminal. A model call in flight is raced against the token, abandoned,

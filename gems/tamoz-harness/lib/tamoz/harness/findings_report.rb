@@ -8,6 +8,7 @@ module Tamoz
       MAX_TEXT = 2000
       SECTIONS = { 'findings' => [1..20, %w[statement evidence]], 'gaps' => [0..20, %w[datum why]],
                    'proposals' => [0..10, %w[action rationale evidence]] }.freeze
+      OPTIONAL = { 'findings' => %w[confidence] }.freeze
 
       attr_reader :document
 
@@ -45,12 +46,17 @@ module Tamoz
 
       def self.entry!(entry, name, gathered)
         fields = SECTIONS.fetch(name).last
-        raise ReportError, "each of #{name} must be an object with #{fields.join(', ')}" unless
-          entry.is_a?(Hash) && (entry.keys - fields).empty?
-
-        fields.to_h do |field|
+        keys!(entry, name, fields)
+        required = fields.to_h do |field|
           field == 'evidence' ? [field, evidence!(entry[field], name, gathered)] : [field, text!(entry[field], field)]
         end
+        entry.key?('confidence') ? required.merge('confidence' => confidence!(entry['confidence'])) : required
+      end
+
+      def self.keys!(entry, name, fields)
+        optional = OPTIONAL.fetch(name, [])
+        raise ReportError, "each of #{name} must be an object with #{fields.join(', ')}" unless
+          entry.is_a?(Hash) && (entry.keys - fields - optional).empty?
       end
 
       def self.evidence!(value, name, gathered)
@@ -64,7 +70,7 @@ module Tamoz
         raise ReportError, "#{name} cites #{ungathered.first.inspect}, which is not a probe call that answered " \
                            "in this turn; cite only: #{gathered.keys.join(', ')}"
       end
-      private_class_method :text!, :confidence!, :entries!, :entry!, :evidence!
+      private_class_method :text!, :confidence!, :entries!, :entry!, :keys!, :evidence!
 
       def initialize(document, gathered)
         @document = Tamoz::Core.deep_freeze(document)

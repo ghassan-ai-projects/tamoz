@@ -46,6 +46,8 @@ database with the schedules, the request inboxes and the checkpoints.
 ~/.tamoz/config.yaml          operator configuration (schema 2)
 ~/.tamoz/profiles/*.yaml      trusted profiles
 ~/.tamoz/runtime.sqlite3      the durable runtime database
+~/.tamoz/skills/              operator skills (when sources.skills is enabled)
+~/.tamoz/results/             the declared result schema (when harness.result is set)
 ```
 
 Create it with `tamoz setup --workspace PATH`. The directory carries unattended
@@ -120,6 +122,22 @@ backing MCP tool and gives every argument as a pinned value or a typed free slot
 model. The full rules, `tamoz probes`, and `tamoz investigate` are in
 [the investigation guide](../guides/investigation.md).
 
+`harness.result` declares one result kind a read-only turn with probes may end
+with, instead of a findings report:
+
+```yaml
+harness:
+  result: {name: view, description: "When the request asks for a view of a unit.", schema: results/view.schema.json}
+```
+
+The schema file sits inside the runtime directory (at most 64 KiB) and uses only
+`type`, `properties`, `required`, `items`, `enum`, `description`, `minimum`,
+`maximum`, `minItems`, `maxItems`, `maxLength` and `additionalProperties: false`,
+with an object at the root; anything else is refused at startup. The model ends
+with `return_<name>` (`summary` plus the document); a document that breaks the
+schema goes back to the model with the errors. An accepted one is the request's
+`result` (`kind`, `document`, `schema_digest`) in `tamoz result`.
+
 ## Trusted profiles
 
 A profile stores project authority OUTSIDE the repository being worked on. It is
@@ -174,6 +192,11 @@ Key facts:
   transition that takes effect at the next turn boundary.
 - **An imported profile is inert until activated.** A profile in
   `~/.tamoz/profiles/` only applies when a command selects it.
+- **`work:` bounds a work-route turn and may pin a skill.** `max_model_calls`,
+  `max_tool_calls` and `max_seconds` (`null`: no time limit) replace the
+  defaults; `skill: {name, digest}` loads that skill into every turn and refuses
+  the session when the skill's tree digest has changed. The section is part of
+  the profile digest.
 
 The `unattended` section preauthorizes what a worker may do with nobody
 watching; anything not listed pauses durably and waits for a human, and

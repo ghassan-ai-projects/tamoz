@@ -15,10 +15,17 @@ model.
 Use the online backup — it is consistent against a live writer, refuses to
 follow a symlink, and never implicitly overwrites its destination:
 
-```ruby
-adapter = Tamoz::SQLite::Adapter.new(path: "sessions/fix-parser.sqlite3")
-report = adapter.backup(to: "backups/fix-parser.sqlite3")
+```sh
+tamoz --runtime-dir ~/.tamoz backup backups/runtime.sqlite3 --timeout 60 --json
 ```
+
+From Ruby, `adapter.backup("backups/runtime.sqlite3", timeout: 60)`. The timeout
+bounds the whole copy (default: the store's `operation_timeout`); a busy writer
+that outlasts it fails the backup and leaves no file.
+
+The database is not the whole runtime: copy `config.yaml`, `profiles/`,
+`skills/` and `results/` too (they are small files; `cp -p` keeps their `0600`
+modes).
 
 Restoring is a file copy back into the session directory. A restored copy
 resumes from its last committed barrier: `test_a_paused_session_survives_backup_
@@ -27,6 +34,20 @@ backup continues rather than restarting.
 
 Do not copy a live database with `cp`. Use the backup API, or stop every writer
 first.
+
+## Replacing a runtime
+
+1. Stop new work reaching it: stop the gateways (or `service uninstall`), so
+   nothing new is queued.
+2. Let the worker finish. Poll `tamoz status --json` until `drained` is true:
+   nothing pending, nothing paused for an approval, no effect blocked as
+   unknown. Answer or deny paused approvals; resolve blocked effects first.
+3. Stop the worker, `tamoz backup DEST`, and copy the directory's files.
+4. Start the new runtime from the copy and its worker.
+
+A running worker writes a `worker.heartbeat` line (with `processed`) after each
+idle poll interval; a supervisor that sees neither work events nor heartbeats
+for several intervals is looking at a hung worker.
 
 ## When a thread will not move
 

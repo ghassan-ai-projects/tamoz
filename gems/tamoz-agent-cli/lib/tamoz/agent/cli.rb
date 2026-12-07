@@ -16,6 +16,7 @@ module Tamoz
 
       # One CLI object; each command family lives in its own module file.
       include CLIWorkerCommands
+      include CLIRequestCommands
       include CLIProbeCommands
       include CLISkillsCommands
       include CLIMemoryCommands
@@ -74,6 +75,8 @@ module Tamoz
         'worker' => :cmd_worker,
         'improve' => :cmd_improve,
         'status' => :cmd_status,
+        'result' => :cmd_result,
+        'backup' => :cmd_backup,
         'schedule' => :cmd_schedule,
         'approve' => :cmd_approve,
         'observe' => :cmd_observe,
@@ -92,7 +95,7 @@ module Tamoz
       # and stops there, without opening a runtime directory it was never
       # asked to touch.
       NEEDS_HELP_CATCH = %w[
-        comms channel setup start service queue worker status schedule approve observe trace
+        comms channel setup start service queue worker status result backup schedule approve observe trace
         diagnose explain postmortem mcp
       ].freeze
 

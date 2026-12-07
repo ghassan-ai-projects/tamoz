@@ -164,8 +164,10 @@
         "MIT"
       ],
       "homepage": "https://github.com/davishmcclurg/json_schemer",
-      "required_by": [],
-      "direct": false,
+      "required_by": [
+        "tamoz-harness ~> 2.4"
+      ],
+      "direct": true,
       "exception": null
     },
     {

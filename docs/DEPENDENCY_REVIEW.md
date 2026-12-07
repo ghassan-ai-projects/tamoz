@@ -19,7 +19,7 @@ until this file is regenerated.
 | `grpc` | 1.83.0 | Apache-2.0 | yes | tamoz-stream ~> 1.83 | https://github.com/google/grpc/tree/master/src/ruby |
 | `hana` | 1.3.7 | MIT | transitive |  | http://github.com/tenderlove/hana |
 | `json` | 2.21.2 | Ruby | transitive |  | https://github.com/ruby/json |
-| `json_schemer` | 2.5.0 | MIT | transitive |  | https://github.com/davishmcclurg/json_schemer |
+| `json_schemer` | 2.5.0 | MIT | yes | tamoz-harness ~> 2.4 | https://github.com/davishmcclurg/json_schemer |
 | `logger` | 1.7.0 | Ruby, BSD-2-Clause | transitive |  | https://github.com/ruby/logger |
 | `mcp` | 1.1.0 | Apache-2.0 | yes | tamoz-mcp ~> 1.1 | https://ruby.sdk.modelcontextprotocol.io |
 | `mini_portile2` | 2.8.9 | MIT | transitive |  | https://github.com/flavorjones/mini_portile |

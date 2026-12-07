@@ -8,6 +8,7 @@ class SQLiteBoundarySourceAuditTest < Minitest::Test
     checkpoint_store.rb checkpoint_queries.rb checkpoint_pruner.rb checkpoint_appender.rb
     checkpoint_committer.rb effect_census.rb request_inbox_rows.rb request_inbox_enqueuer.rb
     request_inbox_transitions.rb request_inbox_claimer.rb request_inbox_recovery.rb lease_operations.rb
+    request_cancellations.rb
   ].map do |name|
     ROOT.join("gems", "tamoz-sqlite", "lib", "tamoz", "sqlite", name).to_s
   end.freeze
@@ -27,11 +28,13 @@ class SQLiteBoundarySourceAuditTest < Minitest::Test
     # (`request.claim.candidates`, replacing `request.claim.next`), and the
     # registry caught up to the claimer's fenced WRITE `request.terminal_fail`,
     # which the post-claim backstop already routed through.
+    # 27 / 131: the request change feed, its insert beside every transition, and the
+    # request cancel stamp moved here from the comms tables.
     # None leases, writes, or needs a kill probe. These counts are a tripwire on
     # the storage boundary:
     # moving them is a deliberate act, not a rubber stamp.
-    assert_equal 23, result.length
-    assert_equal 109, result.values.sum(&:length)
+    assert_equal 27, result.length
+    assert_equal 131, result.values.sum(&:length)
     assert_equal(
       {
         "checkpoint.commit.consume.{index}" => "write",

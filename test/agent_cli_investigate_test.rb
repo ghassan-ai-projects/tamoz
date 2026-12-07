@@ -46,6 +46,47 @@ class AgentCliInvestigateTest < Minitest::Test
     end
   end
 
+  def test_a_queued_request_returns_the_declared_view_through_result
+    with_runtime do |runtime|
+      configure(runtime)
+      declare_view(runtime, 'schema' => 'results/view.schema.json')
+      view = { 'title' => 'motor-1', 'up' => true }
+      model = ScriptedConversationModel.new(turns: [
+        { calls: [['probe_unit_status', { 'target' => 'motor-1' }]] },
+        { calls: [['return_view', { 'summary' => 'Up.', 'view' => view }]] }
+      ])
+      factory = ->(_options) { model }
+      write_reader_profile(runtime)
+
+      queue_add = ['queue', 'add', '--task', 'Is motor-1 up?', '--profile', 'reader', '--thread', 't-1',
+                   '--request-id', 'r-1']
+
+      assert_equal 0, runtime.cli(queue_add, factory:), runtime.err
+      runtime.cli(%w[--work-routing worker --once --json], factory:)
+
+      assert_equal 0, runtime.cli(%w[result t-1 --request r-1 --json]), runtime.err
+      document = JSON.parse(runtime.out)
+
+      assert_equal %w[ended returned_result Up.], document.values_at('state', 'reason', 'answer')
+      assert_equal %w[view], [document.dig('result', 'kind')]
+      assert_equal view, document.dig('result', 'document')
+    end
+  end
+
+  def test_a_declared_view_outside_the_runtime_directory_or_the_subset_is_refused
+    with_runtime do |runtime|
+      [['../view.schema.json', /inside the runtime directory/],
+       ['results/bad.schema.json', /unsupported keywords/]].each do |schema, message|
+        declare_view(runtime, 'schema' => schema)
+        File.write(File.join(runtime.dir, 'results', 'bad.schema.json'),
+                   JSON.generate('type' => 'object', 'oneOf' => []))
+
+        refute_equal 0, runtime.cli(%w[--work-routing worker --once --json])
+        assert_match message, runtime.err
+      end
+    end
+  end
+
   def test_investigate_refuses_anything_but_a_read_only_turn
     with_runtime do |runtime|
       [%w[--allow-changes], %w[--approval-profile auto], %w[--profile any]].each do |flags|
@@ -84,6 +125,34 @@ class AgentCliInvestigateTest < Minitest::Test
   end
 
   private
+
+  def write_reader_profile(runtime)
+    document = Psych.safe_load_file(File.join(runtime.dir, 'profiles', 'trusted.yaml'))
+    digest = Tamoz::Agent::Toolbox.new(root: runtime.workspace, allow_changes: false, checks: {},
+                                       allowed_tools: READ_ONLY_TOOLS).catalog_digest
+    document['profile']['profile_id'] = 'reader'
+    document['tools']['allowed'] = READ_ONLY_TOOLS
+    document['policy'].merge!('allow_changes' => false, 'tool_catalog_digest' => digest,
+                              'unattended_catalog_digest' => digest)
+    path = File.join(runtime.dir, 'profiles', 'reader.yaml')
+    File.write(path, Psych.dump(document))
+    File.chmod(0o600, path)
+  end
+
+  def declare_view(runtime, result)
+    FileUtils.mkdir_p(File.join(runtime.dir, 'results'))
+    schema = {
+      'type' => 'object', 'additionalProperties' => false, 'required' => %w[title up],
+      'properties' => { 'title' => { 'type' => 'string' }, 'up' => { 'type' => 'boolean' } }
+    }
+    File.write(File.join(runtime.dir, 'results', 'view.schema.json'), JSON.generate(schema))
+    path = File.join(runtime.dir, 'config.yaml')
+    document = Psych.safe_load_file(path)
+    document['harness'] =
+      { 'result' => { 'name' => 'view', 'description' => 'Return a view of a unit.' }.merge(result) }
+    File.write(path, Psych.dump(document))
+    File.chmod(0o600, path)
+  end
 
   def configure(runtime, command: RbConfig.ruby, read_only_tools: ['echo_constant'])
     path = File.join(runtime.dir, 'config.yaml')

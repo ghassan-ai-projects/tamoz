@@ -293,7 +293,7 @@ These are not gaps to be filled later; they are decisions.
   impossible to reconcile are outside the fault model.
 - **Only two budgets are enforced.** `model_calls` and `wall_clock_seconds` are
   enforced by the worker from durable evidence — the effect journal counts every
-  `model.generate.*` dispatch, and the occurrence record carries its own start
+  model call (`model.generate.*` and the work route's `model.converse.*`), and the occurrence record carries its own start
   time — and exhaustion is a typed, durable, terminal stop the agent cannot
   reach or widen. `cost_usd`, `input_tokens`, `output_tokens` and `steps` are
   still RECORDED AND PINNED ONLY. There is no spend cap in currency or tokens,

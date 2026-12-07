@@ -70,6 +70,27 @@ module Tamoz
         end.freeze
       end
 
+      MAX_CHANGES = 1_000
+
+      def request_changes(after:, limit:)
+        cursor = Integer(after)
+        bounded = Integer(limit)
+        raise ConfigurationError, 'after must not be negative' if cursor.negative?
+        raise ConfigurationError, "limit must be between 1 and #{MAX_CHANGES}" unless bounded.between?(1, MAX_CHANGES)
+
+        rows = adapter.__send__(:read, operation: 'request.changes') do |tx|
+          tx.rows('request.changes.select', <<~SQL, [cursor, bounded])
+            SELECT change_id, thread_id, namespace, request_id, to_status, created_at_ms
+            FROM tamoz_request_changes WHERE change_id > ? ORDER BY change_id LIMIT ?
+          SQL
+        end
+        rows.map do |row|
+          id, thread_id, namespace, request_id, to_status, created_at_ms = row
+          { change_id: id, thread_id:, namespace: Wire.decode_namespace(namespace), request_id:,
+            to_status: to_status.to_sym, created_at_ms: }.freeze
+        end.freeze
+      end
+
       # :nodoc: Used by writers so every request query shares one column order.
       def request_row(tx, thread_id, namespace, request_id, label) # rubocop:disable Naming/MethodParameterName
         tx.first(

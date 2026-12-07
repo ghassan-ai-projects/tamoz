@@ -38,3 +38,5 @@ its local state.
 - 2026-10-10 (owner) — The migrator's in-place upgrade path was removed: ordinals 1–26 were squashed into one
   migration (`gems/tamoz-sqlite/migrations/0027.sql`) that builds the whole schema, and a database at any other
   version is refused with an instruction to start fresh.
+- 2026-12-07 (owner) — Schema 28 (`0028.sql`) replaces 27 in place: the cancel stamp moves onto `tamoz_requests` and
+  `tamoz_request_changes` records every request transition. A version-27 database is refused like any other.

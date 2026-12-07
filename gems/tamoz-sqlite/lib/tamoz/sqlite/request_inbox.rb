@@ -6,6 +6,7 @@ require_relative 'request_inbox_enqueuer'
 require_relative 'request_inbox_transitions'
 require_relative 'request_inbox_claimer'
 require_relative 'request_inbox_recovery'
+require_relative 'request_cancellations'
 
 module Tamoz
   module SQLite
@@ -46,6 +47,7 @@ module Tamoz
           claimer: @claimer,
           staleness:
         )
+        @cancellations = RequestCancellations.new(store, enqueuer: @enqueuer)
         freeze
       end
 
@@ -93,6 +95,11 @@ module Tamoz
       def request_history(thread_id:, namespace: []) = @rows.request_history(thread_id:, namespace:)
 
       def pending_threads(limit: 100) = @rows.pending_threads(limit:)
+
+      def request_changes(...) = @rows.request_changes(...)
+      def request_cancellation(...) = @cancellations.request_cancellation(...)
+      def cancellation_requested?(...) = @cancellations.cancellation_requested?(...)
+      def mark_cancellation_observed(...) = @cancellations.mark_cancellation_observed(...)
 
       def claim_next_request(lease:, validator: nil) = @claimer.claim_next_request(lease:, validator:)
 

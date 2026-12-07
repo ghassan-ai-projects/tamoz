@@ -1,6 +1,6 @@
 {
   "benchmark_protocol_version": "1.1.0",
-  "sealed_build_digest": "sha256:51fc57db24c443d8e5f1ef0bdbb96f341e359c5179fbb5171ff03f0c4eb5b86e",
+  "sealed_build_digest": "sha256:ff58be2443e7d1a4d5b8464fffe53dc7c04ba1db8ac50ae4a7e29ee30ea96d54",
   "graph": {
     "name": "tamoz.agent.episode",
     "version": "5"

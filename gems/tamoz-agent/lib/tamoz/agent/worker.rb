@@ -35,6 +35,8 @@ module Tamoz
     # launchd, systemd, Docker or runit need from it.
     class Worker
       DEFAULT_POLL_INTERVAL = 1.0
+      EVENT_SCHEMA = "tamoz.worker_event.v1"
+      HEARTBEAT_SECONDS = 30.0
       DEFAULT_CONCURRENCY = 1
       DEFAULT_BATCH = 50
       STOP_POLL_SECONDS = 0.5
@@ -54,6 +56,7 @@ module Tamoz
         once: false,
         concurrency: DEFAULT_CONCURRENCY,
         poll_interval: DEFAULT_POLL_INTERVAL,
+        heartbeat_interval: HEARTBEAT_SECONDS,
         batch: DEFAULT_BATCH,
         cancellation: nil,
         recorder: Tamoz::Observability::Recorder::Null::INSTANCE,
@@ -67,6 +70,7 @@ module Tamoz
         @once = once
         @concurrency = Integer(concurrency).clamp(1, 32)
         @poll_interval = Float(poll_interval)
+        @heartbeat_interval = Float(heartbeat_interval)
         @batch = Integer(batch)
         @cancellation = cancellation || Tamoz::CancellationToken.new
         @observability = Tamoz::Observability::Producer.new(recorder:, policy: content_policy)
@@ -102,6 +106,8 @@ module Tamoz
           elsif !worked
             reason = "signal" if sleep_until_due == :cancelled
             break if stopping?
+
+            heartbeat
           end
         end
         reason
@@ -536,10 +542,10 @@ module Tamoz
         settle(session, thread_id:, occurrence_id:, request:)
       end
 
-      # A chat's /cancel stamps the request; the watcher turns the stamp into the thread's stop, so the
-      # work stops at its next step (abandoning a model call in flight) instead of after it finishes.
+      # A /cancel or `queue cancel` stamps the request; the watcher turns the stamp into the thread's stop, so
+      # the work stops at its next step (abandoning a model call in flight) instead of after it finishes.
       def watching_for_stop(thread_id, occurrence_id, &)
-        return yield unless comms_store
+        return yield unless @runtime.respond_to?(:checkpoints)
 
         stop = Tamoz::CancellationToken.new
         finished = Tamoz::CancellationToken.new
@@ -562,7 +568,7 @@ module Tamoz
       # makes the durable order say the cancel preceded a turn that then
       # answered. The run marks the observation once it sees the cancellation.
       def stop_requested?(thread_id, occurrence_id)
-        comms_store.cancellation_requested?(thread_id:, request_id: occurrence_id)
+        @runtime.checkpoints.cancellation_requested?(thread_id:, request_id: occurrence_id)
       rescue StandardError
         false
       end
@@ -608,7 +614,7 @@ module Tamoz
       def observe_cancellation(request, thread_id:)
         return unless cancellation_redirect?(request)
 
-        comms_store&.mark_cancellation_observed(thread_id:, now: Time.now.utc)
+        @runtime.checkpoints.mark_cancellation_observed(thread_id:, now: Time.now.utc)
       rescue StandardError
         nil
       end
@@ -618,14 +624,6 @@ module Tamoz
 
         task = request.respond_to?(:payload) ? request.payload : nil
         task.is_a?(Hash) && task['task'].is_a?(Hash) && task['task']['cancel'] == true
-      end
-
-      def comms_store
-        return @comms_store if defined?(@comms_store)
-        return unless @runtime.respond_to?(:adapter) && @runtime.respond_to?(:checkpoints) &&
-                      @runtime.adapter.respond_to?(:bind_comms_store)
-
-        @comms_store = @runtime.adapter.bind_comms_store(@runtime.checkpoints)
       end
 
       def settle_schedule_occurrence(session, thread_id:, occurrence_id:, request:)
@@ -1277,6 +1275,14 @@ module Tamoz
         end
       end
 
+      def heartbeat
+        now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        return if @last_heartbeat && now - @last_heartbeat < @heartbeat_interval
+
+        @last_heartbeat = now
+        emit("worker.heartbeat", processed: @processed)
+      end
+
       def owner_id = @owner_id ||= "worker:#{SecureRandom.uuid}"
 
       def value_of(result)
@@ -1285,7 +1291,7 @@ module Tamoz
 
       def emit(event, **fields)
         observability = fields.delete(:observability) || fields.delete("observability") || {}
-        document = {"event" => event, "ts" => Time.now.utc.iso8601}.merge(
+        document = {"schema" => EVENT_SCHEMA, "event" => event, "ts" => Time.now.utc.iso8601}.merge(
           fields.transform_keys(&:to_s)
         )
         emit_observability(event, document, observability:)

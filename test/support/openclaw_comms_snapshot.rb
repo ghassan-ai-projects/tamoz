@@ -20,9 +20,11 @@ module Tamoz
         def cancellation_stamp_rows
           read_rows(
             %w[request_id projection_state requested_at_ms observed_at_ms],
-            'SELECT request_id, projection_state, cancellation_requested_at_ms,
-                    cancellation_observed_at_ms
-             FROM tamoz_comms_requests ORDER BY created_at_ms ASC, request_id ASC'
+            "SELECT c.request_id, c.projection_state, r.cancellation_requested_at_ms,
+                    r.cancellation_observed_at_ms
+             FROM tamoz_comms_requests c
+             LEFT JOIN tamoz_requests r ON r.request_id = c.request_id AND r.namespace = '[]'
+             ORDER BY c.created_at_ms ASC, c.request_id ASC"
           )
         end
 

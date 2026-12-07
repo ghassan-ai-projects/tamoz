@@ -27,8 +27,10 @@ module Tamoz
         case action
         when "add" then queue_add(options, argv)
         when "list" then queue_list(options, argv)
+        when "changes" then queue_changes(options, argv)
+        when "cancel" then queue_cancel(options, argv)
         else
-          raise OptionParser::InvalidArgument, "usage: tamoz queue add|list"
+          raise OptionParser::InvalidArgument, "usage: tamoz queue add|list|changes|cancel"
         end
       end
 
@@ -172,12 +174,12 @@ module Tamoz
       end
 
       def queue_add(options, argv)
-        task, profile_id, thread_id = parse_queue_add_options(options, argv)
+        task, profile_id, thread_id, request_id = parse_queue_add_options(options, argv)
         task ||= argv.join(" ").strip
         raise OptionParser::MissingArgument, "--task" if task.to_s.empty?
 
         with_worker_runtime(options) do |runtime|
-          submit_queued_request(runtime, task:, profile_id:, thread_id:, json: options[:json])
+          submit_queued_request(runtime, task:, profile_id:, thread_id:, request_id:, json: options[:json])
         end
       end
 
@@ -185,24 +187,31 @@ module Tamoz
         task = nil
         profile_id = nil
         thread_id = nil
+        request_id = nil
         OptionParser.new do |value|
-          value.banner = "Usage: tamoz queue add --task TASK [--profile ID] [--thread NAME]"
+          value.banner = "Usage: tamoz queue add --task TASK [--profile ID] [--thread NAME [--request-id ID]]"
           accept_json(value, options)
           value.on("--task TASK", "The task to run") { |entry| task = entry }
           value.on("--profile ID", "Trusted profile id from the runtime directory") { |entry| profile_id = entry }
           value.on("--thread NAME", "Thread to run on (default: generated)") { |entry| thread_id = entry }
+          value.on("--request-id ID", "The caller's own request id; resubmitting it is idempotent") do |entry|
+            request_id = entry
+          end
         end.parse!(argv)
-        [task, profile_id, thread_id]
+        raise OptionParser::MissingArgument, "--thread (required with --request-id)" if request_id && !thread_id
+
+        [task, profile_id, thread_id, request_id]
       end
 
       # :reek:ControlParameter
-      def submit_queued_request(runtime, task:, profile_id:, thread_id:, json:)
+      # rubocop:disable Metrics/ParameterLists -- queue add's fields are named keywords, one per option it accepts
+      def submit_queued_request(runtime, task:, profile_id:, thread_id:, request_id:, json:)
         # A named profile must exist NOW, at submission, so a queued request can
         # never be a request to run under authority nobody defined.
         runtime.profile(profile_id) if profile_id
 
         thread = thread_id || generate_thread_id
-        request_id = SecureRandom.uuid
+        request_id ||= SecureRandom.uuid
 
         # Authority is bound to the thread before the work is visible to a
         # worker, so there is no window in which a claimable request exists
@@ -213,12 +222,15 @@ module Tamoz
         )
 
         if json
-          @out.puts JSON.generate("thread" => thread, "request_id" => request_id, "status" => "queued")
+          state = request_state(runtime.checkpoints.fetch_request(thread_id: thread, request_id:))
+          @out.puts JSON.generate("schema" => "tamoz.queue_add.v1", "thread" => thread, "request_id" => request_id,
+                                  "status" => state)
         else
           @out.puts "Queued #{request_id} on #{thread}"
         end
         0
       end
+      # rubocop:enable Metrics/ParameterLists
 
       def queue_list(options, argv)
         OptionParser.new do |value|
@@ -229,7 +241,7 @@ module Tamoz
         with_worker_runtime(options) do |runtime|
           pending = runtime.checkpoints.pending_threads(limit: 200)
           if options[:json]
-            @out.puts JSON.generate("pending" => pending.map { |entry| stringify(entry) })
+            @out.puts JSON.generate("schema" => "tamoz.queue_list.v1", "pending" => pending.map { |entry| stringify(entry) })
           elsif pending.empty?
             @out.puts "No pending work."
           else
@@ -310,6 +322,28 @@ module Tamoz
           else
             render_status(document)
           end
+          0
+        end
+      end
+
+      def cmd_backup(options, argv)
+        timeout = nil
+        OptionParser.new do |value|
+          value.banner = "Usage: tamoz backup DEST [--timeout SECONDS] [--json]"
+          accept_json(value, options)
+          value.on("--timeout SECONDS", Float, "Give up after this long (default: the store's operation timeout)") do |entry|
+            timeout = entry
+          end
+        end.parse!(argv)
+        destination = argv.shift
+        raise OptionParser::MissingArgument, "DEST" unless destination
+
+        with_worker_runtime(options) do |runtime|
+          report = runtime.backup(destination, **{timeout:}.compact)
+          document = {"schema" => "tamoz.backup.v1", "destination" => report.destination, "bytes" => report.bytes,
+                      "pages" => report.pages, "store_schema_version" => report.schema_version,
+                      "created_at_ms" => report.created_at_ms}
+          @out.puts(options[:json] ? JSON.generate(document) : "Backed up to #{report.destination} (#{report.bytes} bytes)")
           0
         end
       end
@@ -455,8 +489,12 @@ module Tamoz
       def build_status(runtime)
         pending = runtime.checkpoints.pending_threads(limit: 500)
         effects = runtime.checkpoints.effect_census
+        approvals = paused_approvals(runtime)
+        blocked = effects.select { |row| row[:status] == :unknown }
 
         {
+          "schema" => "tamoz.status.v1",
+          "drained" => pending.empty? && approvals.empty? && blocked.empty?,
           "runtime_dir" => runtime.path,
           "workspace" => runtime.directory.workspace_root,
           "pending_work" => pending.map { |entry| stringify(entry) },
@@ -471,9 +509,8 @@ module Tamoz
           "memory" => runtime.memory_summary,
           "session_status" => session_status(runtime),
           "safety_counters" => safety_counters(effects),
-          "paused_approvals" => paused_approvals(runtime),
-          "blocked_effects" => effects.select { |row| row[:status] == :unknown }
-                                      .map { |row| {"effect_key" => row[:effect_key], "status" => "unknown"} },
+          "paused_approvals" => approvals,
+          "blocked_effects" => blocked.map { |row| {"effect_key" => row[:effect_key], "status" => "unknown"} },
           "budget_exhaustions" => runtime.budget_exhaustions,
           "channels" => comms_status(runtime),
           "observability" => observability_status(runtime.path)
