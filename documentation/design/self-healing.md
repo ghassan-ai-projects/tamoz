@@ -2,7 +2,7 @@
 
 Self-healing in Tamoz is not `rescue` plus retry. It is a reviewed, authorized, bounded state machine that detects a known condition, proves preconditions, performs one permitted remediation, verifies the original invariant, compensates where possible, and escalates before uncertainty spreads. Source: [`docs/design-v0.1/SELF_HEALING_DESIGN.md`](../../docs/design-v0.1/SELF_HEALING_DESIGN.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Three reliability mechanisms
 

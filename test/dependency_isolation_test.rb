@@ -202,8 +202,8 @@ class DependencyIsolationTest < Minitest::Test
     assert_equal(
       {
         "nokogiri" => "~> 1.18",
-        "tamoz-core" => "= 0.1.0.alpha.1",
-        "tamoz-mcp" => "= 0.1.0.alpha.1"
+        "tamoz-core" => "= 1.0.0.rc.1",
+        "tamoz-mcp" => "= 1.0.0.rc.1"
       },
       spec.runtime_dependencies.to_h { |dependency| [dependency.name, dependency.requirement.to_s] }
     )
@@ -270,8 +270,8 @@ class DependencyIsolationTest < Minitest::Test
 
     assert_equal(
       {
-        "tamoz-comms" => "= 0.1.0.alpha.1",
-        "tamoz-core" => "= 0.1.0.alpha.1"
+        "tamoz-comms" => "= 1.0.0.rc.1",
+        "tamoz-core" => "= 1.0.0.rc.1"
       },
       spec.runtime_dependencies.to_h { |dependency| [dependency.name, dependency.requirement.to_s] }
     )
@@ -359,7 +359,7 @@ class DependencyIsolationTest < Minitest::Test
     spec = Gem::Specification.load(GEM_ROOTS.fetch("tamoz-research").join("tamoz-research.gemspec").to_s)
 
     assert_equal(
-      { "tamoz-core" => "= 0.1.0.alpha.1" },
+      { "tamoz-core" => "= 1.0.0.rc.1" },
       spec.runtime_dependencies.to_h { |dependency| [dependency.name, dependency.requirement.to_s] }
     )
   end

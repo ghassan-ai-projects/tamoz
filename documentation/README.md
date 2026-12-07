@@ -5,7 +5,7 @@ Ruby-native durable agent framework for checkpointed, interruptible,
 observable, and evaluation-governed AI workflows. `README.md` at the repository
 root is the entry point; this folder contains the detailed reference material.
 
-**Current version:** `0.1.0.alpha.1` (pre-release). Read
+**Current version:** `1.0.0.rc.1` (pre-release). Read
 [limitations.md](limitations.md) before building on it.
 
 > The project's working archive — phase plans, reviews, audits and machine

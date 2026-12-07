@@ -5,7 +5,7 @@ Tamoz ships an evidence verifier in `tamoz-evals` and an execution harness in
 evidence; the runner executes scorecards and treatments only when supplied an
 explicit external input manifest.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## The three commands
 

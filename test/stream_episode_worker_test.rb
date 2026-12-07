@@ -10,7 +10,7 @@ class StreamEpisodeWorkerTest < Minitest::Test
     @rpc ||= begin
       server = GRPC::RpcServer.new
       port = server.add_http2_port("127.0.0.1:0", :this_port_is_insecure)
-      server.handle(Worker.new(worker_version: "0.1.0.alpha.1"))
+      server.handle(Worker.new(worker_version: "1.0.0.rc.1"))
       thread = Thread.new { server.run_till_terminated }
       client = Agenticstream::Runtime::V1::EpisodeWorker::Stub.new(
         "127.0.0.1:#{port}", :this_channel_is_insecure
@@ -44,7 +44,7 @@ class StreamEpisodeWorkerTest < Minitest::Test
     assert_equal "1.0", response.contract_version
     # The worker's name is its OWN identity — never the peer-claimed worker_id.
     assert_equal "tamoz", response.worker_name
-    assert_equal "0.1.0.alpha.1", response.worker_version
+    assert_equal "1.0.0.rc.1", response.worker_version
     assert_equal 4 * 1024 * 1024, response.max_request_bytes
     assert_equal 1 * 1024 * 1024, response.max_event_bytes
   end

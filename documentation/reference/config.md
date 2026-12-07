@@ -5,7 +5,7 @@ variables for the model, a trusted profile for project authority, and a
 runtime directory for unattended work. Content — a task, model output, a skill,
 MCP metadata — can never widen any of it.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Environment variables
 

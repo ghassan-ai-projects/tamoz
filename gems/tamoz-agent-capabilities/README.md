@@ -23,7 +23,7 @@ Under `Tamoz::Agent` (unchanged constant paths):
   its single-tool dispatcher.
 
 `Tamoz::Agent::Capabilities::VERSION` ships in lockstep with the rest of the
-monorepo (`0.1.0.alpha.1` literal per gem, hand-synced like every sibling).
+monorepo (`1.0.0.rc.1` literal per gem, hand-synced like every sibling).
 
 ## Dependencies
 

@@ -3,7 +3,7 @@
 module Tamoz
   module Agent
     module Healing
-      VERSION = "0.1.0.alpha.1"
+      VERSION = "1.0.0.rc.1"
     end
   end
 end

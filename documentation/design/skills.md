@@ -2,7 +2,7 @@
 
 Tamoz implements the open Agent Skills specification directly: a skill is a directory containing `SKILL.md` and optional `scripts/`, `references/`, and `assets/`, consumed through progressive disclosure with immutable identity and no implicit authority. Source: [`docs/design-v0.1/SKILLS_DESIGN.md`](../../docs/design-v0.1/SKILLS_DESIGN.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Built and designed
 

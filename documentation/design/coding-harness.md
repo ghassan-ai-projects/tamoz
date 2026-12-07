@@ -10,7 +10,7 @@ Background: the repository-internal working record in `docs/coding-harness/`
 resume point). The code is the authority. If this page and the code disagree,
 this page is wrong.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## What was missing, and what was reused
 

@@ -30,7 +30,7 @@ Under `Tamoz::Agent` (unchanged constant paths):
   ephemeral runtime reads to stay in lockstep with durable sessions.
 
 `Tamoz::Agent::SessionGem::VERSION` ships in lockstep with the rest of the
-monorepo (`0.1.0.alpha.1` literal per gem, hand-synced like every sibling).
+monorepo (`1.0.0.rc.1` literal per gem, hand-synced like every sibling).
 The version lives on the sibling module `SessionGem`, not on `Session`
 itself: `Tamoz::Agent::Session` is the session CLASS, so a `VERSION`
 constant under it would hang off the class rather than mark the gem.

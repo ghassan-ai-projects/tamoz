@@ -5,7 +5,7 @@ installation up and runs the agent against a workspace — first read-only, then
 with a reviewed change loop. Read [`../limitations.md`](../limitations.md)
 before you build on any of it.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 Every command on this page is checked against the real surface by
 `test/documentation_surface_test.rb`: the CLI flags and subcommands shown here

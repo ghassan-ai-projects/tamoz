@@ -5,7 +5,7 @@ physical devices.
 
 ## Supported versions
 
-The current release line is `0.1.0.alpha.1` (pre-release) and is supported for
+The current release line is `1.0.0.rc.1` (pre-release) and is supported for
 security reports. As pre-release software it must not yet control production
 systems or physical devices.
 

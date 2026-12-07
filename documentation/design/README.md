@@ -11,7 +11,7 @@ The archive remains the source of truth; it is repository-internal and is not
 part of the public reading path. If a summary and the authoritative record
 disagree, the archive wins; a summary that drifts is a documentation bug.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## The design package's reading order
 

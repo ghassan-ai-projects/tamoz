@@ -24,4 +24,4 @@ No upward edges: nothing in this gem is required by another gem.
 
 Released in lockstep with the rest of the Tamoz family: every gem pins its
 dependencies at `= #{VERSION}` and all gems share the single hand-synced
-version literal (`0.1.0.alpha.1`).
+version literal (`1.0.0.rc.1`).

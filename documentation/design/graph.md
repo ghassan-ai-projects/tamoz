@@ -4,7 +4,7 @@
 
 The engine is not the agent loop. Its contract is deterministic execution, a persistence algebra, an ownership model, and explicit limits around external effects. Source: [`docs/design-v0.1/GRAPH_DESIGN.md`](../../docs/design-v0.1/GRAPH_DESIGN.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Bulk Synchronous Parallel execution
 
