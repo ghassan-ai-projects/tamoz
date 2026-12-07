@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# rubocop:disable Metrics/AbcSize, Minitest/MultipleAssertions
+
 require_relative 'test_helper'
 require_relative 'support/work_loop_fixtures'
 require_relative 'support/probe_fixture'
@@ -69,3 +71,4 @@ class WorkLoopResultTest < Minitest::Test
     assert_raises(Tamoz::Harness::Error) { Tamoz::Harness::ResultKind.new(name: 'View!', description: 'd', schema: SCHEMA) }
   end
 end
+# rubocop:enable Metrics/AbcSize, Minitest/MultipleAssertions
