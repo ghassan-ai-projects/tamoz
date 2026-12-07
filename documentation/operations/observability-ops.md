@@ -6,7 +6,7 @@ the run does. Signals are written to a bounded local journal under the runtime
 directory; there are no durable telemetry tables, so the observability gems add
 no writer and no migration to the SQLite record.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## The state surface: `tamoz status --json`
 

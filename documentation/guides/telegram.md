@@ -5,7 +5,7 @@ The bot answers people the operator put on an allowlist and nobody else; the
 gateway holds the bot token and never constructs a session or opens a workspace
 file.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 The approval semantics are the load-bearing part of the design: approval is
 gated on evidence, and the base policy lets the paired chat approve. The full

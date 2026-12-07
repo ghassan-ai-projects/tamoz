@@ -36,5 +36,5 @@ leaks in: no session, worker, CLI, graph, comms, or approval code.
 
 ## Versioning
 
-Ships in lockstep with the rest of the monorepo (`0.1.0.alpha.1` literal per
+Ships in lockstep with the rest of the monorepo (`1.0.0.rc.1` literal per
 gem, hand-synced like every sibling).

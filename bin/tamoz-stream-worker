@@ -33,7 +33,7 @@ require "tamoz/agent"
 require "tamoz/sqlite"
 
 options = {
-  worker_version: "0.1.0.alpha.1",
+  worker_version: "1.0.0.rc.1",
   lane_config: "fast=flash,deep=pro,batch=flash",
   tenant: nil
 }

@@ -39,7 +39,7 @@ class StreamEpisodeFixedGraphTest < Minitest::Test
     )
     app = Tamoz::Agent::EpisodeGraph.build(checkpointer:, nodes:)
     worker = Stream::EpisodeWorker.new(
-      worker_version: "0.1.0.alpha.1",
+      worker_version: "1.0.0.rc.1",
       lane_config: Tamoz::Agent::LaneConfig.build("fast" => "flash", "deep" => "pro", "batch" => "flash")
     )
     runner = Stream::EpisodeRunner.new(
@@ -199,6 +199,23 @@ class StreamEpisodeFixedGraphTest < Minitest::Test
       events = collect_events(composition, request)
       assert_equal 0, endpoint.observed.length
       assert_equal :TERMINAL_STATUS_FAILED, terminal_of(events)
+    end
+  end
+
+  def test_a_snapshot_with_too_many_facts_fails_closed_with_its_reason_before_any_model_call
+    with_fixture_endpoint do |endpoint|
+      composition = composition(endpoint: endpoint.base_url)
+      snapshot = AquacultureDomain.snapshot
+      snapshot["facts"] = 257.times.to_h { |index| [format("fact_%03d", index), index] }
+      request = wire_request("many", snapshot:, catalog_json: Tamoz::Core.jcs(AquacultureDomain::CATALOG),
+                                     prompt: AquacultureDomain::PROMPT,
+                                     prompt_sha256: prompt_sha256(AquacultureDomain::PROMPT))
+      events = collect_events(composition, request)
+      diagnostic = events.map(&:diagnostic).compact.last
+
+      assert_equal 0, endpoint.observed.length
+      assert_equal :TERMINAL_STATUS_FAILED, terminal_of(events)
+      assert_equal "episode_frame/too_many_facts: 257 facts, limit 256", diagnostic.message
     end
   end
 

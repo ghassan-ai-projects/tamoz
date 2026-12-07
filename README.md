@@ -9,7 +9,7 @@ interrupted side effect from proven state rather than guessing. Nothing acts
 without a reviewed plan bound to its digest, and nothing changes a file without
 an approval you granted.
 
-**This is pre-release software** (`0.1.0.alpha.1`). Read
+**This is a release candidate** (`1.0.0.rc.1`, the first 1.0 release candidate). Read
 [`documentation/limitations.md`](documentation/limitations.md) before building
 on it — it lists, with evidence, what Tamoz does not do.
 
@@ -298,9 +298,11 @@ for the complete boundary.
 
 ## Status
 
-`0.1.0.alpha.1` — pre-release. The project is usable today and every claim about
-it is backed by executed evidence, but the public contract is still hardening;
-breaking changes are announced in [`CHANGELOG.md`](CHANGELOG.md). What is not
+`1.0.0.rc.1` — the first release candidate for 1.0 (git tag `v1.0.0-rc.1`). The
+project is usable today and every claim about it is backed by executed evidence,
+but it is still pre-release: until 1.0.0 final, ADR-059 holds (no backward
+compatibility; a database may need a reset), and breaking changes are announced
+in [`CHANGELOG.md`](CHANGELOG.md). What is not
 implemented, what carries weaker evidence, and what has never had an independent
 adversarial review are listed in
 [`documentation/limitations.md`](documentation/limitations.md).

@@ -2,7 +2,7 @@
 
 This page describes the layered stack of Tamoz, the runtime model that connects the layers, and the two load-bearing rules every other guarantee rests on. For the per-gem map see [gems.md](gems.md); for persistence details see [data-model.md](data-model.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## The layered stack
 

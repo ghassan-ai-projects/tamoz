@@ -102,7 +102,7 @@ class CalibrationRolloutTest < Minitest::Test
 
   def worker(provider_mode:)
     Tamoz::Stream::EpisodeWorker.new(
-      worker_version: "0.1.0.alpha.1", provider_mode:
+      worker_version: "1.0.0.rc.1", provider_mode:
     )
   end
 

@@ -1,6 +1,6 @@
 # Tamoz roadmap
 
-Tamoz is a Ruby-native durable agent framework, currently at `0.1.0.alpha.1`
+Tamoz is a Ruby-native durable agent framework, currently at `1.0.0.rc.1`
 (pre-release). This page says what has shipped, what is in progress, and where
 the public contract is still moving.
 
@@ -79,7 +79,7 @@ These are not ADRs — they are unresolved product choices (migrated here when t
 
 ## Release posture
 
-Tamoz is pre-release. `0.1.0.alpha.1` is the first public line, and:
+Tamoz is pre-release. `1.0.0.rc.1` is the first release candidate for 1.0, and:
 
 - **Stable:** the safety model — the reviewed change loop, approval for exact
   diffs, the sealed capability host, and no arbitrary shell.

@@ -1,6 +1,6 @@
 {
   "benchmark_protocol_version": "1.1.0",
-  "protocol_sha256": "474a73d6a5a66e9881d3981e98fcfe53b2b38bd31fef1100b8ca4e68eee3414c",
+  "protocol_sha256": "e33cc0241044ec3248ac756694ca19968ec45e17f98dfa7def22351de7f615ee",
   "cutoff": "2026-09-01T00:00:00Z",
   "truths": [
     {

@@ -15,7 +15,7 @@ This works in two places:
   every finding cites a probe call that answered. Proposed actions are listed,
   never executed.
 
-Current version: `0.1.0.alpha.1` (pre-release). Probes are read-only by
+Current version: `1.0.0.rc.1` (pre-release). Probes are read-only by
 construction; see [what it cannot do yet](#what-it-cannot-do-yet) before relying
 on it.
 

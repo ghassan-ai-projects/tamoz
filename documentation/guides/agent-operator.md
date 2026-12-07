@@ -11,7 +11,7 @@ a reviewed plan, and approval. MCP and websearch are operator capabilities:
 the workspace, task text, model output, and MCP server metadata cannot enable
 them.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## 1. Set the model explicitly
 

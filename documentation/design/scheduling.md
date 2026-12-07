@@ -4,7 +4,7 @@
 
 Source: [`docs/design-v0.1/SCHEDULER_DESIGN.md`](../../docs/design-v0.1/SCHEDULER_DESIGN.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## The boundary
 

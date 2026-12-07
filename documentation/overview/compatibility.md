@@ -1,8 +1,8 @@
 # Compatibility matrix
 
-This page states what Tamoz supports today and what it deliberately does not. The matrix is version-pinned: every row is true for `0.1.0.alpha.1` (pre-release) and is checked by CI and by the release audit. Honesty markers are a deliberate pattern — see [../limitations.md](../limitations.md) for the full counterpart list.
+This page states what Tamoz supports today and what it deliberately does not. The matrix is version-pinned: every row is true for `1.0.0.rc.1` (pre-release) and is checked by CI and by the release audit. Honesty markers are a deliberate pattern — see [../limitations.md](../limitations.md) for the full counterpart list.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## What is supported
 
@@ -21,7 +21,7 @@ Current version: `0.1.0.alpha.1` (pre-release).
 
 ### Gems and their runtime dependencies
 
-All thirty-two gems are at `0.1.0.alpha.1`, MIT-licensed, and declare `required_ruby_version >= 3.3 < 5.0`. Each installs and runs with only its declared dependencies, proven per gem by an isolated install into its own `GEM_HOME`.
+All thirty-two gems are at `1.0.0.rc.1`, MIT-licensed, and declare `required_ruby_version >= 3.3 < 5.0`. Each installs and runs with only its declared dependencies, proven per gem by an isolated install into its own `GEM_HOME`.
 
 | Gem | Depends on |
 |---|---|
@@ -70,7 +70,7 @@ These are gaps, not claims. Where a gap is measured by the release audit, keep r
 
 ## Versioning policy
 
-All gems share `0.1.0.alpha.1` and move together while pre-1.0. Compatibility semantics are defined by the 61-clause invariant contract ([invariants.md](../architecture/invariants.md)), whose clauses may change only through an ADR with a migration and new conformance tests. The public API may move before 1.0.
+All gems share `1.0.0.rc.1` and move together. A release candidate is still pre-1.0: until 1.0.0 final, [ADR-059](../adr/adr-059-no-backward-compatibility-before-1-0.md) holds, so an upgrade may require a fresh database. Compatibility semantics are defined by the 61-clause invariant contract ([invariants.md](../architecture/invariants.md)), whose clauses may change only through an ADR with a migration and new conformance tests. The public API may move before 1.0.
 
 ## Next reads
 
