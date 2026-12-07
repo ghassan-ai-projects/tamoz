@@ -174,9 +174,9 @@ module Tamoz
         result.merge("ok" => true).freeze
       end
 
-      def backup(destination)
+      def backup(destination, **options)
         ensure_process!
-        @backup.call(destination)
+        @backup.call(destination, **options)
       end
 
       def tombstone_thread(thread_id:, expected_tips:, authorization:)

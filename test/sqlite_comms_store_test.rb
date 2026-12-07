@@ -907,10 +907,11 @@ class SQLiteCommsStoreTest < Minitest::Test
       store.deploy_surface(descriptor.wire, now:)
       bind_route!(store)
       assert_equal :enqueued, admit(store, envelope(update_id: 91))
-      request_id = request_ids(checkpoints, 'telegram.ops.abc').first
+      assert_equal :enqueued, admit(store, envelope(update_id: 92))
+      request_id, second_id = request_ids(checkpoints, 'telegram.ops.abc').first(2)
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: 'telegram.ops.abc', request_id: 'cancel-91',
+        thread_id: 'telegram.ops.abc', request_id: 'cancel-91', target_request_id: request_id,
         payload: { 'task' => { 'cancel' => true, 'reason' => 'cancelled_by_user' } }, now: now + 2
       )
 
@@ -926,13 +927,13 @@ class SQLiteCommsStoreTest < Minitest::Test
       tombstone_thread!(store, 'telegram.ops.abc')
       assert_raises(Tamoz::CheckpointConflictError) do
         store.request_cancellation(
-          thread_id: 'telegram.ops.abc', request_id: 'cancel-92',
+          thread_id: 'telegram.ops.abc', request_id: 'cancel-92', target_request_id: second_id,
           payload: { 'task' => { 'cancel' => true, 'reason' => 'cancelled_by_user' } }, now: now + 4
         )
       end
 
-      assert_equal epoch_ms(now + 2), cancellation_stamps(store, request_id).fetch('requested_at_ms'),
-                   'a failed enqueue must not leave a later requested stamp behind'
+      assert_nil cancellation_stamps(store, second_id).fetch('requested_at_ms'),
+                 'a failed enqueue must not leave a requested stamp behind'
       assert_equal(1, checkpoints.request_history(thread_id: 'telegram.ops.abc')
                                  .count { |request| request.operation == :redirect })
     end
@@ -945,16 +946,16 @@ class SQLiteCommsStoreTest < Minitest::Test
       assert_equal :enqueued, admit(store, envelope(update_id: 93))
       request_id = request_ids(checkpoints, 'telegram.ops.abc').first
 
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 1)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 1)
       assert_nil cancellation_stamps(store, request_id).fetch('observed_at_ms'),
                  'an unrequested thread gains no observed stamp'
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: 'telegram.ops.abc', request_id: 'cancel-93',
+        thread_id: 'telegram.ops.abc', request_id: 'cancel-93', target_request_id: request_id,
         payload: { 'task' => { 'cancel' => true, 'reason' => 'cancelled_by_user' } }, now: now + 2
       )
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 5)
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 9)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 5)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 9)
 
       assert_equal epoch_ms(now + 5), cancellation_stamps(store, request_id).fetch('observed_at_ms'),
                    'first write wins; a replay never moves the stamp'
@@ -979,7 +980,7 @@ class SQLiteCommsStoreTest < Minitest::Test
       refute bare.key?('cancellation'), 'no cancellation key exists until a cancel was handled'
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: 'telegram.ops.abc', request_id: 'cancel-94',
+        thread_id: 'telegram.ops.abc', request_id: 'cancel-94', target_request_id: request_id,
         payload: { 'task' => { 'cancel' => true, 'reason' => 'cancelled_by_user' } }, now: now + 2
       )
       requested = store.request_status(
@@ -991,7 +992,7 @@ class SQLiteCommsStoreTest < Minitest::Test
       assert_equal 1_000, requested.fetch('requested_age_ms')
       assert_nil requested.fetch('terminal')
 
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 6)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 6)
       stopped = store.request_status(
         surface_id: 'telegram-ops', conversation_id: 'telegram:chat:22222222', ref:, now: now + 7
       ).fetch('cancellation')
@@ -1021,12 +1022,12 @@ class SQLiteCommsStoreTest < Minitest::Test
       ref = "r#{request_id[0, 10]}"
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: 'telegram.ops.abc', request_id: 'cancel-95',
+        thread_id: 'telegram.ops.abc', request_id: 'cancel-95', target_request_id: request_id,
         payload: { 'task' => { 'cancel' => true, 'reason' => 'cancelled_by_user' } }, now: now + 2
       )
       assert_equal :released,
                    store.complete_request(thread_id: 'telegram.ops.abc', request_id:, settle_kind: 'answer')
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 6)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: 'telegram.ops.abc', now: now + 6)
 
       facts = store.request_status(
         surface_id: 'telegram-ops', conversation_id: 'telegram:chat:22222222', ref:, now: now + 7
@@ -1058,7 +1059,7 @@ class SQLiteCommsStoreTest < Minitest::Test
 
       [failed_id, blocked_id].each do |request_id|
         assert_equal :requested, store.request_cancellation(
-          thread_id: 'telegram.ops.abc', request_id: "cancel-#{request_id[0, 6]}",
+          thread_id: 'telegram.ops.abc', request_id: "cancel-#{request_id[0, 6]}", target_request_id: request_id,
           payload: { 'task' => { 'cancel' => true, 'reason' => 'cancelled_by_user' } }, now: now + 2
         )
       end
@@ -1079,8 +1080,7 @@ class SQLiteCommsStoreTest < Minitest::Test
   def settle_terminal(store, request_id)
     row = store.__send__(:read, 'test.settle.word') do |txn|
       txn.first('test.settle.word', <<~SQL, [request_id])
-        SELECT projection_state, cancellation_requested_at_ms FROM tamoz_comms_requests
-        WHERE request_id = ?
+        SELECT projection_state FROM tamoz_comms_requests WHERE request_id = ?
       SQL
     end
     Tamoz::SQLite::CommsStatus.cancellation_outcome(observed: true, settled: row.fetch(0))
@@ -1089,8 +1089,10 @@ class SQLiteCommsStoreTest < Minitest::Test
   def cancellation_stamps(store, request_id)
     row = store.__send__(:read, 'test.cancellation.stamps') do |txn|
       txn.first('test.cancellation.stamps', <<~SQL, [request_id])
-        SELECT projection_state, cancellation_requested_at_ms, cancellation_observed_at_ms
-        FROM tamoz_comms_requests WHERE request_id = ?
+        SELECT c.projection_state, r.cancellation_requested_at_ms, r.cancellation_observed_at_ms
+        FROM tamoz_comms_requests c
+        LEFT JOIN tamoz_requests r ON r.request_id = c.request_id AND r.namespace = '[]'
+        WHERE c.request_id = ?
       SQL
     end
 

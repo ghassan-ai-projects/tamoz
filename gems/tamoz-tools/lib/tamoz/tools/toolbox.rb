@@ -103,6 +103,7 @@ module Tamoz
       def skill_catalog_digest = @skills.catalog_digest
       def skill_catalog_prompt = Tamoz::Skills.render_catalog(@skills)
       def skill_identity(reference) = @skill_catalog.identity(reference)
+      def render_skill(reference) = Tamoz::Skills.render_load(@skill_catalog.resolve(reference), available_tools: names)
       def skill_epoch = @skills.empty? ? Tamoz::Core::LEGACY_SKILL_EPOCH : @skills.epoch
       def action_capable? = @allow_changes
       def check_safety(name) = @catalog.check_safety(name)
@@ -212,10 +213,7 @@ module Tamoz
       def prepare_patch(arguments) = patch_operations.prepare(arguments)
       def render_diff(path, patch) = patch_operations.render_diff(path, patch)
 
-      def load_skill(arguments)
-        record = @skill_catalog.resolve(arguments.fetch('skill'))
-        Tamoz::Skills.render_load(record, available_tools: names)
-      end
+      def load_skill(arguments) = render_skill(arguments.fetch('skill'))
 
       def read_skill_resource(arguments)
         record = @skill_catalog.resolve(arguments.fetch('skill'))

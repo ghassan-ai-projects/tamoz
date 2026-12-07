@@ -192,8 +192,7 @@ class DocumentationSurfaceTest < Minitest::Test
     assert_respond_to Tamoz::SQLite::Adapter.instance_method(:integrity_check), :name
     assert_includes body, "resolve THREAD EFFECT_KEY succeeded"
     assert_includes Tamoz::Agent::CLI::SUBCOMMANDS, "resolve"
-    assert_includes body, "backup(to:"
-    assert Tamoz::SQLite::Adapter.instance_method(:backup),
-           "the runbook documents backup(to:) — it must exist"
+    assert_includes body, "backup backups/runtime.sqlite3 --timeout"
+    assert_includes Tamoz::Agent::CLI::SUBCOMMANDS, "backup"
   end
 end

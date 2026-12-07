@@ -1,14 +1,14 @@
 {
   "format_version": 1,
   "generated_by": "script/generate_requirements_audit",
-  "generated_at": "2026-11-04T14:53:04Z",
-  "manifest_requirements": 568,
-  "named_cases_run": 303,
+  "generated_at": "2026-12-07T10:29:44Z",
+  "manifest_requirements": 571,
+  "named_cases_run": 308,
   "counts": {
     "deferred-by-contract": 11,
     "indirect": 3,
     "missing": 14,
-    "pass": 540
+    "pass": 543
   },
   "release_blocking_gaps": [
     "ADR-041",
@@ -942,6 +942,25 @@
       "rationale": null,
       "promotion_exclusion": null,
       "adr_status": "Accepted 2026-11-04",
+      "evidence_result": "pass",
+      "owner_signature": null
+    },
+    {
+      "id": "ADR-065",
+      "category": "adr",
+      "source": "documentation/adr",
+      "title": "A runtime may declare one schema-checked result a read-only turn ends with",
+      "release_blocking": true,
+      "status": "pass",
+      "named_test": "test/work_loop_result_test.rb#test_a_view_that_breaks_the_schema_goes_back_to_the_model_and_is_never_stored",
+      "supporting_tests": [
+        "test/work_loop_result_test.rb#test_a_schema_outside_the_subset_is_refused",
+        "test/agent_cli_investigate_test.rb#test_a_queued_request_returns_the_declared_view_through_result"
+      ],
+      "classification": "direct",
+      "rationale": null,
+      "promotion_exclusion": null,
+      "adr_status": "Accepted 2026-12-07",
       "evidence_result": "pass",
       "owner_signature": null
     },
@@ -7172,6 +7191,21 @@
       "owner_signature": null
     },
     {
+      "id": "CLI-backup",
+      "category": "cli_command",
+      "source": "gems/tamoz-agent-cli/lib/tamoz/agent/cli.rb SUBCOMMANDS",
+      "title": "tamoz backup",
+      "release_blocking": true,
+      "status": "pass",
+      "named_test": "test/agent_cli_operations_test.rb#test_backup_writes_a_copy_once_and_refuses_a_bad_timeout",
+      "supporting_tests": [],
+      "classification": "direct",
+      "rationale": null,
+      "promotion_exclusion": null,
+      "evidence_result": "pass",
+      "owner_signature": null
+    },
+    {
       "id": "CLI-cancel",
       "category": "cli_command",
       "source": "gems/tamoz-agent-cli/lib/tamoz/agent/cli.rb SUBCOMMANDS",
@@ -7550,6 +7584,21 @@
       "release_blocking": true,
       "status": "pass",
       "named_test": "test/agent_cli_test.rb#test_resolve_records_a_human_effect_resolution",
+      "supporting_tests": [],
+      "classification": "direct",
+      "rationale": null,
+      "promotion_exclusion": null,
+      "evidence_result": "pass",
+      "owner_signature": null
+    },
+    {
+      "id": "CLI-result",
+      "category": "cli_command",
+      "source": "gems/tamoz-agent-cli/lib/tamoz/agent/cli.rb SUBCOMMANDS",
+      "title": "tamoz result",
+      "release_blocking": true,
+      "status": "pass",
+      "named_test": "test/agent_cli_requests_test.rb#test_result_reads_the_answer_usage_and_digest_of_one_request",
       "supporting_tests": [],
       "classification": "direct",
       "rationale": null,
@@ -8726,10 +8775,10 @@
       "owner_signature": null
     },
     {
-      "id": "MIG-27",
+      "id": "MIG-28",
       "category": "migration",
-      "source": "gems/tamoz-sqlite/migrations/0027.sql",
-      "title": "migration 27",
+      "source": "gems/tamoz-sqlite/migrations/0028.sql",
+      "title": "migration 28",
       "release_blocking": true,
       "status": "pass",
       "named_test": "test/sqlite_kernel_test.rb#test_creates_secure_migrated_database_and_closes_every_connection",
@@ -8977,7 +9026,7 @@
       "classification": "missing",
       "rationale": "Reproducibility and documentation are both evidenced now: the P15-H clean-clone rehearsal passes on a pinned toolchain outside the development checkout, and INSTALL/OPERATIONS/LIMITATIONS are bound to the real CLI surface, the real gem list and the MEASURED audit gaps. What remains is not documentation: the P15-I owner decision on INV-39 and INV-48, plus the P15-E benchmark and the P15-F pinned evaluation manifest. This row closes when the owner gate is recorded — a candidate is not a release.",
       "promotion_exclusion": null,
-      "evidence_result": "pass",
+      "evidence_result": "failing",
       "owner_signature": null
     },
     {

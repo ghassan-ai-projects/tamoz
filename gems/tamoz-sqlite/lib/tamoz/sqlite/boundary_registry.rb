@@ -84,6 +84,7 @@ module Tamoz
             WRITE.call("request.enqueue.insert"),
             READ.call("request.transition.index"),
             WRITE.call("request.transition.insert"),
+            WRITE.call("request.change.insert"),
             WRITE.call("request.enqueue.advance"),
             READ.call("request.enqueue.result")
           ].freeze
@@ -104,6 +105,7 @@ module Tamoz
             WRITE.call("request.claim.update"),
             READ.call("request.transition.index"),
             WRITE.call("request.transition.insert"),
+            WRITE.call("request.change.insert"),
             WRITE.call("request.terminal_fail"),
             READ.call("request.claim.result")
           ].freeze
@@ -122,6 +124,7 @@ module Tamoz
             WRITE.call("request.recover.update"),
             READ.call("request.transition.index"),
             WRITE.call("request.transition.insert"),
+            WRITE.call("request.change.insert"),
             WRITE.call("request.terminal_fail"),
             READ.call("request.recover.result")
           ].freeze
@@ -147,6 +150,7 @@ module Tamoz
             WRITE.call("request.commit.update"),
             READ.call("request.transition.index"),
             WRITE.call("request.transition.insert"),
+            WRITE.call("request.change.insert"),
             READ.call("request.terminal_fail.result")
           ].freeze
         },
@@ -173,6 +177,7 @@ module Tamoz
             WRITE.call("request.commit.update"),
             READ.call("request.transition.index"),
             WRITE.call("request.transition.insert"),
+            WRITE.call("request.change.insert"),
             READ.call("request.transition.result")
           ].freeze
         },
@@ -207,6 +212,7 @@ module Tamoz
             WRITE.call("request.commit.update"),
             READ.call("request.transition.index"),
             WRITE.call("request.transition.insert"),
+            WRITE.call("request.change.insert"),
             WRITE.call("checkpoint.commit.advance")
           ].freeze
         },
@@ -279,6 +285,44 @@ module Tamoz
           "phase" => 2,
           "kill_required" => false,
           "statements" => [READ.call("request.pending_threads.select")].freeze
+        },
+        {
+          "operation" => "request.cancel",
+          "phase" => 2,
+          "kill_required" => false,
+          "statements" => [
+            WRITE.call("request.cancel.stamp"),
+            READ.call("request.enqueue.time"),
+            WRITE.call("request.enqueue.thread"),
+            READ.call("request.enqueue.tombstone"),
+            WRITE.call("request.enqueue.namespace"),
+            READ.call("request.enqueue.existing"),
+            READ.call("request.enqueue.sequence"),
+            WRITE.call("request.enqueue.insert"),
+            READ.call("request.transition.index"),
+            WRITE.call("request.transition.insert"),
+            WRITE.call("request.change.insert"),
+            WRITE.call("request.enqueue.advance"),
+            READ.call("request.enqueue.result")
+          ].freeze
+        },
+        {
+          "operation" => "request.cancel.requested",
+          "phase" => 2,
+          "kill_required" => false,
+          "statements" => [READ.call("request.cancel.requested.select")].freeze
+        },
+        {
+          "operation" => "request.cancel.observed",
+          "phase" => 2,
+          "kill_required" => false,
+          "statements" => [WRITE.call("request.cancel.observed.stamp")].freeze
+        },
+        {
+          "operation" => "request.changes",
+          "phase" => 2,
+          "kill_required" => false,
+          "statements" => [READ.call("request.changes.select")].freeze
         },
         {
           "operation" => "effect.census",

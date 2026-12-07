@@ -19,12 +19,17 @@ module Tamoz
         @fault_injector = fault_injector
       end
 
-      def call(destination)
+      def call(destination, timeout: limits.operation_timeout)
+        unless timeout.is_a?(Numeric) && timeout.positive?
+          raise ConfigurationError,
+                'backup timeout must be a positive number'
+        end
+
         destination_path = normalize_destination(destination)
         temporary = temporary_path(destination_path)
         database_file.create_secure_temporary!(temporary)
         begin
-          pages = copy_backup(temporary, destination_path)
+          pages = copy_backup(temporary, destination_path, timeout)
           publish_backup(temporary, destination_path, pages:)
         rescue ::SQLite3::Exception => e
           ExceptionMapper.raise_mapped(e, operation: 'online backup')
@@ -74,11 +79,11 @@ module Tamoz
         )
       end
 
-      def copy_backup(temporary, destination_path)
+      def copy_backup(temporary, destination_path, timeout)
         destination_database = nil
         backup_handle = nil
         destination_database = open_database(temporary)
-        deadline = monotonic_now + limits.operation_timeout
+        deadline = monotonic_now + timeout
         pages = pool.with_connection(deadline:) do |source_database|
           backup_handle = ::SQLite3::Backup.new(
             destination_database,

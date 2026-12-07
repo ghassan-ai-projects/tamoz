@@ -69,7 +69,7 @@ erDiagram
 ## Migration regime
 
 There is no upgrade path before 1.0 (ADR-059): **one checksummed migration builds the whole schema**
-(`gems/tamoz-sqlite/migrations/0027.sql`).
+(`gems/tamoz-sqlite/migrations/0028.sql`).
 
 - The file's statements are joined by `-- tamoz migration boundary --`; its checksum is the file's SHA-256, recorded in `tamoz_schema_migrations` and verified on every open.
 - `PRAGMA application_id` is `0x54414D5A` ("TAMZ"); a database belonging to another application is refused. A fresh database is built in one transaction (a failure rolls back every statement); a database at `CURRENT_VERSION` is verified; any other version is refused with an instruction to start a fresh runtime database.

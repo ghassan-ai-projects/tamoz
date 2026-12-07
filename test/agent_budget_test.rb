@@ -9,6 +9,7 @@
 
 require_relative "test_helper"
 require_relative "support/autonomy_case"
+require_relative "support/work_loop_fixtures"
 
 class AgentBudgetTest < Minitest::Test
   include AutonomyCase
@@ -83,6 +84,20 @@ class AgentBudgetTest < Minitest::Test
 
       assert_empty rt.events.select { |event| event["event"] == "request.stopped" }
       assert_equal 1, rt.events.count { |event| event["event"] == "request.completed" }
+    end
+  end
+
+  def test_a_work_route_turn_counts_against_the_model_call_budget
+    with_runtime(budgets: {"model_calls" => 2}) do |rt|
+      File.write(File.join(rt.workspace, "note.txt"), "hello\n")
+      reads = Array.new(3) { {calls: [["read_file", {"path" => "note.txt"}]]} }
+      model = WorkLoopFixtures::ScriptedConversationModel.new(turns: reads + [{content: "done"}])
+      factory = ->(_options) { model }
+      rt.cli(%W[queue add --task Read\ note.txt --profile trusted], factory:)
+      rt.cli(%w[--work-routing worker --once --json], factory:)
+
+      stops = rt.events.select { |event| event["event"] == "request.stopped" }
+      assert_equal ["model_calls"], stops.map { |event| event.fetch("budget") }
     end
   end
 

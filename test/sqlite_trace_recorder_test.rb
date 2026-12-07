@@ -19,7 +19,7 @@ class SQLiteTraceRecorderTest < Minitest::Test
   # the lease.release trace itself — its events, selectors and ordering, all
   # asserted below — is unchanged.
   LEASE_RELEASE_MANIFEST_DIGEST =
-    "sha256:0c45c19f0a11d5eb687e6ec99e36d4b5fbcab4ca24e81b8d93d2c1df4ded5da0"
+    "sha256:e367144276685a0310bd4427e954781def2b6a30ecf5450bbd0b9d71ac6cb339"
   EVENT_FIELDS = %w[
     sequence scenario point hook_version kind operation statement attempt
     occurrence

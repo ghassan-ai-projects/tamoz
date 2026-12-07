@@ -239,6 +239,8 @@ module Tamoz
           [sequence + 1, now, now, thread, namespace]
         )
       end
+
+      public :build_input
     end
     # rubocop:enable Naming/MethodParameterName, Layout/EmptyLineBetweenDefs
   end

@@ -782,7 +782,7 @@ class AgentCLITest < Minitest::Test
       refute_empty lines
       lines.each do |line|
         event = JSON.parse(line)
-        assert_equal 1, event.fetch("schema")
+        assert_equal "tamoz.event.v1", event.fetch("schema")
         assert event.key?("type")
         assert event.key?("data")
         assert event.key?("task_state")

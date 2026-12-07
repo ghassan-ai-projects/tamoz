@@ -4,13 +4,11 @@ require_relative 'comms_store_rows'
 
 module Tamoz
   module SQLite
-    # Admitted channel requests after admission: their terminal settle, the durable cancellation
-    # timeline, and the lookups that route a request back to its conversation.
+    # Admitted channel requests after admission: their terminal settle and the lookups that route a
+    # request back to its conversation.
     class CommsRequests
       include CommsStoreRows
 
-      CANCEL_OPERATION = 'redirect'
-      CANCEL_DELIVERY = 'redirect'
       # The settle kinds a terminal delivery can carry; stamped into projection_state so every
       # later reader derives the terminal task status from the SAME durable fact.
       TERMINAL_SETTLES = %w[answer failed stopped blocked].freeze
@@ -35,15 +33,6 @@ module Tamoz
         end
       end
 
-      def cancellation_requested?(thread_id:, request_id:)
-        read('comms.request.cancel.requested') do |txn|
-          !txn.first('comms.request.cancel.requested', <<~SQL, [thread_id, request_id]).nil?
-            SELECT 1 FROM tamoz_comms_requests
-            WHERE thread_id = ? AND request_id = ? AND cancellation_requested_at_ms IS NOT NULL
-          SQL
-        end
-      end
-
       # Conversations whose admitted request a live worker lease is running right now.
       def working_conversations(surface_id:, now:)
         read('comms.request.working') do |txn|
@@ -61,43 +50,18 @@ module Tamoz
       def open_request_targets(surface_id:, conversation_id:, thread_id:)
         read('comms.request.cancel.targets') do |txn|
           rows = txn.rows('comms.request.cancel.targets', <<~SQL, [surface_id, conversation_id, thread_id])
-            SELECT request_id, thread_id, cancellation_requested_at_ms IS NOT NULL FROM tamoz_comms_requests
-            WHERE surface_id = ? AND conversation_id = ? AND thread_id = ?
-              AND projection_state = 'admitted'
-            ORDER BY created_at_ms ASC, request_id ASC
+            SELECT c.request_id, c.thread_id, r.cancellation_requested_at_ms IS NOT NULL
+            FROM tamoz_comms_requests c
+            LEFT JOIN tamoz_requests r
+              ON r.thread_id = c.thread_id AND r.namespace = '[]' AND r.request_id = c.request_id
+            WHERE c.surface_id = ? AND c.conversation_id = ? AND c.thread_id = ?
+              AND c.projection_state = 'admitted'
+            ORDER BY c.created_at_ms ASC, c.request_id ASC
           SQL
           rows.map do |request_id, row_thread_id, stopping|
             { 'request_id' => request_id, 'request_ref' => request_ref(request_id), 'thread_id' => row_thread_id,
               'stopping' => stopping == 1 }
           end
-        end
-      end
-
-      # The `requested` stamp and the :cancel enqueue commit in ONE transaction, so a rollback leaves
-      # neither. Without a target, every still-admitted request on the thread is stamped.
-      def request_cancellation(thread_id:, request_id:, payload:, now:, target_request_id: nil)
-        payload_bytes, payload_digest, input_digest = encode_request(CANCEL_OPERATION, CANCEL_DELIVERY, payload)
-        transaction('comms.request.cancel') do |txn|
-          stamp_cancellation_requested!(txn, thread_id:, target_request_id:, now:)
-          @checkpoints.enqueue_request_in_transaction!(
-            txn, thread: thread_id, encoded_namespace: DEFAULT_NAMESPACE, id: request_id,
-                 operation_text: CANCEL_OPERATION, delivery_text: CANCEL_DELIVERY,
-                 payload_bytes:, payload_digest:, input_digest:
-          )
-          :requested
-        end
-      end
-
-      # The `observed` stamp, written once where the turn runner consumed the cancel. First write wins.
-      def mark_cancellation_observed(thread_id:, now:)
-        transaction('comms.request.cancel.observed') do |txn|
-          txn.execute('comms.request.cancel.observed.stamp', <<~SQL, [now_ms(now), now_ms(now), thread_id])
-            UPDATE tamoz_comms_requests
-            SET cancellation_observed_at_ms = ?, updated_at_ms = ?
-            WHERE thread_id = ? AND cancellation_requested_at_ms IS NOT NULL
-              AND cancellation_observed_at_ms IS NULL
-          SQL
-          :observed
         end
       end
 
@@ -124,23 +88,6 @@ module Tamoz
             ORDER BY created_at_ms DESC LIMIT 25
           SQL
         end
-      end
-
-      private
-
-      def stamp_cancellation_requested!(txn, thread_id:, target_request_id:, now:)
-        binds = [now_ms(now), now_ms(now), thread_id]
-        binds << target_request_id if target_request_id
-        txn.execute('comms.request.cancel.stamp', <<~SQL, binds)
-          UPDATE tamoz_comms_requests
-          SET cancellation_requested_at_ms = ?, updated_at_ms = ?
-          WHERE thread_id = ? AND projection_state = 'admitted'
-            AND cancellation_requested_at_ms IS NULL
-            #{' AND request_id = ?' if target_request_id}
-        SQL
-        return unless target_request_id
-
-        raise Tamoz::CheckpointConflictError, 'the cancellation target is no longer admitted' unless txn.changes == 1
       end
     end
   end

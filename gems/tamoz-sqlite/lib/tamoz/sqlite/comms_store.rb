@@ -47,8 +47,7 @@ module Tamoz
       def_delegators :@inbound, :admit_and_enqueue, :admit_and_enqueue_answer, :inbound_observed?, :disposition_only
       def_delegators :@polling, :acquire_poller_lease, :persist_next_offset, :poll_offset, :release_poller_lease,
                      :poll_state
-      def_delegators :@requests, :complete_request, :cancellation_requested?, :working_conversations,
-                     :open_request_targets, :request_cancellation, :mark_cancellation_observed,
+      def_delegators :@requests, :complete_request, :working_conversations, :open_request_targets,
                      :request_conversation, :requests_by_reference
       def_delegators :@status, :conversation_status, :request_status
       def_delegators :@facts, :task_state_for
@@ -64,6 +63,7 @@ module Tamoz
 
       def initialize(adapter:, checkpoints: nil)
         @adapter = adapter
+        @checkpoints = checkpoints
         @outbox = CommsOutbox.new(adapter:)
         @pacing = CommsPacing.new(adapter:)
         @outbox_reads = CommsOutboxReads.new(adapter:)
@@ -77,6 +77,8 @@ module Tamoz
         @prompts = CommsPrompts.new(adapter:, decisions: CommsDecisionStore.new(adapter:))
         @pairing = CommsPairing.new(adapter:, routes: @routes)
       end
+
+      def request_cancellation(...) = @checkpoints.request_cancellation(...)
 
       def deploy_surface(descriptor_wire, now:)
         transaction('comms.surface.deploy') do |txn|

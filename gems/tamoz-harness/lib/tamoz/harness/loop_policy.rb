@@ -20,7 +20,7 @@ module Tamoz
       end
 
       def validate!
-        counts = [max_model_calls, max_tool_calls, max_seconds, stop_at]
+        counts = [max_model_calls, max_tool_calls, stop_at] + [max_seconds].compact
         raise Error, 'loop budgets must be positive integers' unless counts.all? do |value|
           value.is_a?(Integer) && value.positive?
         end
@@ -43,7 +43,7 @@ module Tamoz
         return 'model_call_budget' if model_calls >= max_model_calls
         return 'tool_call_budget' if tool_calls >= max_tool_calls
 
-        'time_budget' if seconds >= max_seconds
+        'time_budget' if max_seconds && seconds >= max_seconds
       end
     end
   end

@@ -27,7 +27,7 @@ on it — it lists, with evidence, what Tamoz does not do.
 | `tamoz-skills` | Portable Agent Skills: the inert compiler, the catalog, content-addressed identity, the authoring bar, staged candidates, and the bundled `evidence-audit` and `skill-authoring` skills | `tamoz-core` |
 | `tamoz-tools` | The workspace toolbox, the skill tools, the capability host | `tamoz-core`, `tamoz-skills` |
 | `tamoz-context-engine` | Context-window management for agent loops: frozen request header, append-only surface, spill, pruner, compaction, cache accounting | `tamoz-core` |
-| `tamoz-harness` | The coding-harness protocol: prompt pack, persona and preferences, project guidance, living plan, tool-call parsing, loop budgets, finish contract | `tamoz-context-engine`, `tamoz-core` |
+| `tamoz-harness` | The coding-harness protocol: prompt pack, persona and preferences, project guidance, living plan, tool-call parsing, loop budgets, finish contract, declared result kind | `tamoz-context-engine`, `tamoz-core`, `json_schemer` |
 | `tamoz-research` | The rules of a deep-research run behind one facade: plans, waves, cited sources checked against the pages read, the ledger and stop rule, the report and run folder. Pure: no I/O | `tamoz-core` |
 | `tamoz-mcp` | Governed MCP client/host | `tamoz-core`, `tamoz-cancellation`, the official MCP SDK |
 | `tamoz-mcp-websearch` | Governed operator-side websearch egress adapter | `tamoz-mcp`, `tamoz-core`, nokogiri |

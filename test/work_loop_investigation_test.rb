@@ -71,6 +71,19 @@ class WorkLoopInvestigationTest < Minitest::Test
     end
   end
 
+  def test_a_finding_may_carry_its_own_confidence
+    finding = { 'statement' => 'Aerator-2 tripped at 02:10.', 'evidence' => ['call_1_0'], 'confidence' => 'high' }
+
+    investigate([{ calls: [PROBE] }, { calls: [report('findings' => [finding])] }]) do |outcome, _model, _server|
+      assert_equal 'high',
+                   outcome.state.fetch(:verification).fetch('report').fetch('findings').first.fetch('confidence')
+    end
+    investigate([{ calls: [PROBE] }, { calls: [report('findings' => [finding.merge('confidence' => 'sure')])] },
+                 { calls: [report] }]) do |_outcome, model, _server|
+      assert_match(/Report not accepted: confidence must be one of/, model.requests[2])
+    end
+  end
+
   def test_a_failed_probe_cannot_be_cited
     investigate([{ calls: [PROBE] }, { calls: [report] }, { content: 'The probe failed; nothing to report.' }],
                 answers: [Tamoz::Agent::ToolError]) do |outcome, model, _|

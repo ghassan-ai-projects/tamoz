@@ -1,9 +1,9 @@
 {
   "generated_by": "script/adr_catalog.rb",
-  "count": 64,
-  "next_number": 65,
+  "count": 65,
+  "next_number": 66,
   "states": {
-    "accepted": 53,
+    "accepted": 54,
     "proposed": 2,
     "retired": 9
   },
@@ -1331,7 +1331,7 @@
       "state": "accepted",
       "date": "2026-10-01",
       "tier": "F",
-      "implementation": "Complete — for chat stops; the stop watcher runs only when the worker has a comms store",
+      "implementation": "Complete",
       "file": "adr-057-a-user-stop-ends-the-turn-it-never-aborts-the-graph.md",
       "relates_to": [
         "005",
@@ -1522,6 +1522,32 @@
         "041",
         "042",
         "061"
+      ],
+      "supersedes": [],
+      "superseded_by": [],
+      "amends": [],
+      "amended_by": [],
+      "sections": [
+        "Context",
+        "Decision",
+        "Consequences",
+        "Invariants",
+        "Threat model",
+        "History"
+      ]
+    },
+    {
+      "num": "065",
+      "title": "A runtime may declare one schema-checked result a read-only turn ends with",
+      "status": "Accepted 2026-12-07",
+      "state": "accepted",
+      "date": "2026-12-07",
+      "tier": "F",
+      "implementation": "Complete — the real-model check is recorded in the Studio requests bar (C1)",
+      "file": "adr-065-a-runtime-may-declare-one-schema-checked-result.md",
+      "relates_to": [
+        "048",
+        "058"
       ],
       "supersedes": [],
       "superseded_by": [],

@@ -116,6 +116,7 @@ decision is not built; the ADR says which part.
 | ADR | Decision | Tier | Implementation |
 |---|---|---|---|
 | [048](./adr-048-tamoz-owns-the-model-boundary-one-digest-bound-openai-compatible-transport.md) | Tamoz owns the model boundary: one digest-bound OpenAI-compatible transport | F | Complete |
+| [065](./adr-065-a-runtime-may-declare-one-schema-checked-result.md) | A runtime may declare one schema-checked result a read-only turn ends with | F | Complete |
 
 ### Channels
 
@@ -162,7 +163,7 @@ decision is not built; the ADR says which part.
 
 What each said and why it died: [`RETIRED.md`](./RETIRED.md).
 
-**Next number to assign: 063.**
+**Next number to assign: 066.**
 
 ## Other files here
 

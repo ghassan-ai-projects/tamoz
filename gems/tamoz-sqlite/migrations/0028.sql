@@ -143,6 +143,8 @@ CREATE TABLE tamoz_requests (
   terminal_error BLOB,
   terminal_error_digest TEXT,
   retryable INTEGER CHECK (retryable IN (0, 1)),
+  cancellation_requested_at_ms INTEGER,
+  cancellation_observed_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL,
   updated_at_ms INTEGER NOT NULL,
   PRIMARY KEY (thread_id, namespace, request_id),
@@ -176,6 +178,16 @@ CREATE TABLE tamoz_request_transitions (
   FOREIGN KEY (thread_id, namespace, request_id)
     REFERENCES tamoz_requests(thread_id, namespace, request_id)
     ON DELETE CASCADE
+) STRICT
+
+-- tamoz migration boundary --
+CREATE TABLE tamoz_request_changes (
+  change_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id TEXT NOT NULL,
+  namespace TEXT NOT NULL,
+  request_id TEXT NOT NULL,
+  to_status TEXT NOT NULL,
+  created_at_ms INTEGER NOT NULL
 ) STRICT
 
 -- tamoz migration boundary --
@@ -714,8 +726,6 @@ CREATE TABLE tamoz_comms_requests (
   profile_id TEXT NOT NULL,
   reservation INTEGER NOT NULL CHECK (reservation > 0),
   projection_state TEXT NOT NULL,
-  cancellation_requested_at_ms INTEGER,
-  cancellation_observed_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL,
   updated_at_ms INTEGER NOT NULL
 ) STRICT

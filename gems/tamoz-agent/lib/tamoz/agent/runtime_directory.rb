@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'psych'
+require 'json'
 
 require 'tamoz/comms'
 require_relative 'runtime_models'
@@ -41,7 +42,9 @@ module Tamoz
       KNOWN_SOURCES = %w[skills memory mcp websearch probes].freeze
       CHAT_PROFILE = 'chat'
 
-      attr_reader :path, :config, :models
+      attr_reader :path, :config, :models, :result_kind
+
+      MAX_RESULT_SCHEMA_BYTES = 64 * 1024
 
       def self.resolve(path: nil, env: ENV)
         candidate = path || env['TAMOZ_RUNTIME_DIR']
@@ -54,6 +57,7 @@ module Tamoz
         @path = path
         @config = load_config
         @models = RuntimeModels.parse(@config['models'])
+        @result_kind = load_result_kind(@config.dig('harness', 'result'))
       end
 
       # `tamoz worker` and friends refuse to run against a directory anyone else
@@ -184,6 +188,30 @@ module Tamoz
       private
 
       def canonical(path) = File.exist?(path) ? File.realpath(path) : File.expand_path(path)
+
+      # The operator's one declared result: its schema file lives inside the runtime directory.
+      def load_result_kind(entry)
+        return nil if entry.nil?
+        raise Error, 'harness.result must have exactly name, description and schema' unless
+          entry.is_a?(Hash) && entry.keys.sort == %w[description name schema]
+
+        Tamoz::Harness::ResultKind.new(name: entry['name'], description: entry['description'],
+                                       schema: result_schema(String(entry['schema'])))
+      rescue Tamoz::Harness::Error => e
+        raise Error, "harness.result: #{e.message}"
+      end
+
+      def result_schema(relative)
+        file = canonical(File.expand_path(relative, path))
+        raise Error, 'harness.result.schema must be a file inside the runtime directory' unless
+          file.start_with?("#{canonical(path)}/") && File.file?(file)
+        raise Error, "harness.result.schema exceeds #{MAX_RESULT_SCHEMA_BYTES} bytes" if
+          File.size(file) > MAX_RESULT_SCHEMA_BYTES
+
+        JSON.parse(File.read(file, encoding: Encoding::UTF_8))
+      rescue JSON::ParserError => e
+        raise Error, "harness.result.schema is not JSON: #{e.message}"
+      end
 
       def load_config
         ensure_runtime_directory_available

@@ -18,6 +18,7 @@ require_relative "profile/transition"
 require_relative "profile/transition_document"
 require_relative "profile/transition_registry"
 require_relative "profile/egress_validator"
+require_relative "profile/work_validator"
 require_relative "profile/yaml_scanner"
 require_relative "profile/check_spec_validator"
 require_relative "profile/authority_validator"
@@ -68,7 +69,7 @@ module Tamoz
                        read_skill_resource].freeze
       KNOWN_PROVIDERS = Providers::ENV_KEYS.keys.map(&:to_s).freeze
 
-      TOP_LEVEL_KEYS = %w[profile roots model_roles budgets checks tools policy egress].freeze
+      TOP_LEVEL_KEYS = %w[profile roots model_roles budgets checks tools policy egress work].freeze
       PROFILE_KEYS = %w[schema_version profile_id profile_version canonical_root description].freeze
       ROOTS_KEYS = %w[workspace].freeze
       # P0B/§4.2: `normalized_settings` (e.g. api_base) is the minimally
@@ -174,7 +175,7 @@ module Tamoz
                      :profile_id, :profile_version, :canonical_root, :description,
                      :model_roles, :budgets, :checks, :tools_allowed,
                      :policy, :canonical_digest,
-                     :suggestion, :pinned, :allow_changes?, :high_risk?, :egress
+                     :suggestion, :pinned, :allow_changes?, :high_risk?, :egress, :work
 
       # P8-B §5.1/§5.4: the exact capability authority a durable session was
       # started under, in a form that can be replayed from the checkpoint alone.

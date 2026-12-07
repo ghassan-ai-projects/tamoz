@@ -873,6 +873,23 @@
       "adr_status": "Accepted 2026-11-04"
     },
     {
+      "id": "ADR-065",
+      "category": "adr",
+      "source": "documentation/adr",
+      "title": "A runtime may declare one schema-checked result a read-only turn ends with",
+      "release_blocking": true,
+      "status": "unverified",
+      "named_test": "test/work_loop_result_test.rb#test_a_view_that_breaks_the_schema_goes_back_to_the_model_and_is_never_stored",
+      "supporting_tests": [
+        "test/work_loop_result_test.rb#test_a_schema_outside_the_subset_is_refused",
+        "test/agent_cli_investigate_test.rb#test_a_queued_request_returns_the_declared_view_through_result"
+      ],
+      "classification": "direct",
+      "rationale": null,
+      "promotion_exclusion": null,
+      "adr_status": "Accepted 2026-12-07"
+    },
+    {
       "id": "API-tamoz-agent-Tamoz::Agent.build",
       "category": "public_api",
       "source": "docs/public-api.json",
@@ -6321,6 +6338,19 @@
       "promotion_exclusion": null
     },
     {
+      "id": "CLI-backup",
+      "category": "cli_command",
+      "source": "gems/tamoz-agent-cli/lib/tamoz/agent/cli.rb SUBCOMMANDS",
+      "title": "tamoz backup",
+      "release_blocking": true,
+      "status": "unverified",
+      "named_test": "test/agent_cli_operations_test.rb#test_backup_writes_a_copy_once_and_refuses_a_bad_timeout",
+      "supporting_tests": [],
+      "classification": "direct",
+      "rationale": null,
+      "promotion_exclusion": null
+    },
+    {
       "id": "CLI-cancel",
       "category": "cli_command",
       "source": "gems/tamoz-agent-cli/lib/tamoz/agent/cli.rb SUBCOMMANDS",
@@ -6653,6 +6683,19 @@
       "release_blocking": true,
       "status": "unverified",
       "named_test": "test/agent_cli_test.rb#test_resolve_records_a_human_effect_resolution",
+      "supporting_tests": [],
+      "classification": "direct",
+      "rationale": null,
+      "promotion_exclusion": null
+    },
+    {
+      "id": "CLI-result",
+      "category": "cli_command",
+      "source": "gems/tamoz-agent-cli/lib/tamoz/agent/cli.rb SUBCOMMANDS",
+      "title": "tamoz result",
+      "release_blocking": true,
+      "status": "unverified",
+      "named_test": "test/agent_cli_requests_test.rb#test_result_reads_the_answer_usage_and_digest_of_one_request",
       "supporting_tests": [],
       "classification": "direct",
       "rationale": null,
@@ -7695,10 +7738,10 @@
       "promotion_exclusion": null
     },
     {
-      "id": "MIG-27",
+      "id": "MIG-28",
       "category": "migration",
-      "source": "gems/tamoz-sqlite/migrations/0027.sql",
-      "title": "migration 27",
+      "source": "gems/tamoz-sqlite/migrations/0028.sql",
+      "title": "migration 28",
       "release_blocking": true,
       "status": "unverified",
       "named_test": "test/sqlite_kernel_test.rb#test_creates_secure_migrated_database_and_closes_every_connection",

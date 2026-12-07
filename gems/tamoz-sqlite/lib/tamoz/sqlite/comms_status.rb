@@ -109,8 +109,11 @@ module Tamoz
       # point the recorded settle kind; a raced completion is never rendered as a stop (invariant 9).
       def cancellation_facts(txn, request_id, now)
         settled, requested, observed = txn.first('comms.conversation.status.cancellation', <<~SQL, [request_id])
-          SELECT projection_state, cancellation_requested_at_ms, cancellation_observed_at_ms
-          FROM tamoz_comms_requests WHERE request_id = ?
+          SELECT c.projection_state, r.cancellation_requested_at_ms, r.cancellation_observed_at_ms
+          FROM tamoz_comms_requests c
+          LEFT JOIN tamoz_requests r
+            ON r.thread_id = c.thread_id AND r.namespace = '[]' AND r.request_id = c.request_id
+          WHERE c.request_id = ?
         SQL
         return {} unless requested
 

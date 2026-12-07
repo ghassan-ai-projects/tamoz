@@ -19,6 +19,8 @@ Profiles live in files an operator edits, and a thread or child task can resume 
 - **The CLI keeps a thread on its pinned digest** and says so.
 - **A child keeps its parent's digest.** `WorkerRuntime#child_profile_for` raises `ToolPolicyError` when the parent profile changed after the child was enqueued.
 - **No recorded digest is a refusal.** A binding with no digest is refused the same way; a profile that does not resolve raises an error. Nothing falls back to the current file.
+- **A pinned skill is checked by its tree digest.** A profile's `work.skill` names a skill and its digest; a
+  session whose skill under that name has a different digest is refused, never loaded.
 - **A role's expected digest is checked too.** Resolving a model role against a different profile digest fails closed.
 
 ## Consequences

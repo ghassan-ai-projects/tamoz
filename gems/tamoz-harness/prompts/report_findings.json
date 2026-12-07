@@ -15,7 +15,8 @@
           "type": "object", "additionalProperties": false, "required": ["statement", "evidence"],
           "properties": {
             "statement": {"type": "string"},
-            "evidence": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Ids of the probe calls this finding rests on."}
+            "evidence": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Ids of the probe calls this finding rests on."},
+            "confidence": {"type": "string", "enum": ["low", "medium", "high"], "description": "How sure this one finding is."}
           }
         }
       },

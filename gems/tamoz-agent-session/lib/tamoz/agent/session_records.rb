@@ -314,7 +314,7 @@ module Tamoz
             "configured_check_passed" => BOOLEAN,
             "terminal_reason" => STRING
           },
-          optional: {"report" => HASH}
+          optional: {"report" => HASH, "result" => HASH}
         },
         "terminal" => {
           required: {

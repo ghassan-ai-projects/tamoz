@@ -13,7 +13,7 @@ module Tamoz
       # `research_dir` is where research runs are written; `research_budgets` may only narrow the shipped budgets.
       # `skill` is a skill the user invoked for this thread, loaded before the first model call.
       Settings = Data.define(:surface, :persona, :preferences, :guidance_files, :guidance_bytes, :context_policy,
-                             :loop_policy, :research, :research_dir, :research_budgets, :skill) do
+                             :loop_policy, :research, :research_dir, :research_budgets, :skill, :result) do
         def self.from(options)
           options = (options || {}).transform_keys(&:to_sym)
           surface = options.fetch(:surface, :cli).to_sym
@@ -28,7 +28,7 @@ module Tamoz
               context_policy: ContextEngine::Policy.from_h(options.fetch(:context_policy, {})),
               loop_policy: Harness::LoopPolicy.from_h(options.fetch(:loop_policy, {})),
               research: options[:research]&.to_sym, research_dir: options[:research_dir],
-              research_budgets: options[:research_budgets], skill: options[:skill])
+              research_budgets: options[:research_budgets], skill: options[:skill], result: options[:result])
         end
       end
 
@@ -105,15 +105,13 @@ module Tamoz
         append(entries, 'checkpoint', thread_checkpoint(carried[:checkpoint]), pinned: true, source: 'thread')
       end
 
-      # The catalog is shown exactly when load_skill is on the surface; a user-invoked skill follows it.
+      # The catalog is shown exactly when load_skill is on the surface; a named skill (user-invoked or the
+      # profile's) follows it, with or without the catalog.
       def skill_entries(entries)
-        return entries unless skills?
-
-        entries = append(entries, 'guidance', toolbox.skill_catalog_prompt, pinned: true, source: 'skills')
+        entries = append(entries, 'guidance', toolbox.skill_catalog_prompt, pinned: true, source: 'skills') if skills?
         return entries unless settings.skill
 
-        append(entries, 'guidance', toolbox.execute('load_skill', { 'skill' => settings.skill }), pinned: true,
-                                                                                                  source: 'skill')
+        append(entries, 'guidance', toolbox.render_skill(settings.skill), pinned: true, source: 'skill')
       end
 
       def skills? = header.tool_names.include?('load_skill')
@@ -238,7 +236,7 @@ module Tamoz
         end
         return probes if probes.empty? || allowed.intersect?(MUTATING_TOOLS)
 
-        probes + [Harness::PromptPack.report_tool]
+        probes + [Harness::PromptPack.report_tool] + [settings.result&.tool].compact
       end
 
       def model_name = @configuration.model.respond_to?(:model) ? String(@configuration.model.model) : 'model'

@@ -103,7 +103,9 @@ Work an operator runs against the runtime directory.
 | `channel add talk` | Add the talk page and its private access token; the channel serves the runtime's chat profile | `--port N`, `--host ADDRESS`, `--allow-host NAME` (repeatable), `--rotate-token` |
 | `queue` | Submit a task durably, or list pending work | verbs below |
 | `worker` | Run the foreground worker that executes queued and scheduled work | `--once`, `--concurrency N`, `--poll-interval SECONDS` |
-| `status` | Report pending work, capability sources and safety counters | `--json` |
+| `status` | Report pending work, capability sources and safety counters; `drained` is true when nothing is pending, paused for approval or blocked | `--json` |
+| `result` | One request's state, end reason, answer, report or declared result, usage and digest | `THREAD`, `--request ID`, `--json` |
+| `backup` | Write a consistent copy of the runtime database; refuses an existing destination | `DEST`, `--timeout SECONDS`, `--json` |
 | `schedule` | Manage recurring work | verbs below |
 | `approve` | Grant (or deny) a paused approval so its occurrence can resume | `REQUEST_ID`, `--deny` |
 | `observe` | Tail the local journal, render metrics, run the redaction self-test | verbs below |
@@ -130,8 +132,14 @@ Work an operator runs against the runtime directory.
 
 | Verb | Purpose | Options |
 |---|---|---|
-| `queue add` | Submit a task durably | `--task TASK`, `--profile ID`, `--thread NAME` |
+| `queue add` | Submit a task durably; the same `--request-id` again is one request, different input under it is refused | `--task TASK`, `--profile ID`, `--thread NAME`, `--request-id ID` (needs `--thread`) |
 | `queue list` | List pending work | |
+| `queue changes` | Every request status change after a cursor, oldest first, with `next` | `--after CURSOR`, `--limit N` |
+| `queue cancel` | Stop a queued or running request; it ends as `cancelled_by_user`. A request paused for an approval is refused: deny it with `approve --deny` | `THREAD`, `--request ID` |
+
+Queued and scheduled work is supported on the work route (`--work-routing
+worker`). The `--json` documents of `queue`, `result`, `status` and `backup` name their shape in `schema`; see
+[machine outputs](machine-outputs.md) for the commands that do.
 
 ### Schedule verbs
 

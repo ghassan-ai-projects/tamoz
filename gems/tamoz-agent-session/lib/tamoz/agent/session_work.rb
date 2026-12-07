@@ -224,12 +224,19 @@ module Tamoz
           (work(state).reports? && !work(state).gathered(entries).empty?)
       end
 
+      def report_reminder(kind)
+        text = Harness::PromptPack.fetch('report_reminder')
+        return text unless kind
+
+        "#{text}\n#{format(Harness::PromptPack.fetch('result_reminder'), name: kind.name, tool: kind.tool_name)}"
+      end
+
       def remind_report(state, entry, update)
         finish = WorkResearchState.finish_tool(state[:research])
         text = if finish
                  format(Harness::PromptPack.fetch('research_reminder'), tool: finish)
                else
-                 Harness::PromptPack.fetch('report_reminder')
+                 report_reminder(work(state).settings.result)
                end
         note = work(state).entry(state.fetch(:work_entries) + [entry], 'system_update', text, source: 'report_reminder')
         update.merge(work_entries: [entry, note], next_node: 'work_step')

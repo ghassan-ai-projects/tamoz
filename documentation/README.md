@@ -72,6 +72,7 @@ root is the entry point; this folder contains the detailed reference material.
 ## Reference
 
 - [reference/cli.md](reference/cli.md): the full `tamoz` CLI surface
+- [reference/machine-outputs.md](reference/machine-outputs.md): the `schema` of every JSON output
 - [reference/config.md](reference/config.md): profiles, the runtime directory, and environment variables
 - [reference/public-api.md](reference/public-api.md): the sealed public surface, per package
 

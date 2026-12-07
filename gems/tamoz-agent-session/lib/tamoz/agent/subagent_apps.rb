@@ -81,7 +81,7 @@ module Tamoz
       end
 
       def harness
-        @options.harness.merge(surface: :subagent, persona: Harness::PromptPack.fetch(@role.prompt.delete_suffix('.md')),
+        @options.harness.merge(surface: :subagent, result: nil, skill: nil, persona: Harness::PromptPack.fetch(@role.prompt.delete_suffix('.md')),
                                loop_policy: @role.loop_policy.to_h, research: (:child if @role.research?))
       end
     end

@@ -7,7 +7,7 @@ generating run.
 
 | Requirements | Named cases run | Release-blocking gaps | DoD met |
 |---|---:|---:|---|
-| 568 | 303 | 14 | **no** |
+| 571 | 308 | 14 | **no** |
 
 ## Status counts
 
@@ -16,7 +16,7 @@ generating run.
 | deferred-by-contract | 11 |
 | indirect | 3 |
 | missing | 14 |
-| pass | 540 |
+| pass | 543 |
 
 ## Release-blocking gaps (the DoD list)
 
@@ -94,6 +94,7 @@ generating run.
 | `ADR-062` | adr | yes | pass | `test/child_environments_test.rb#test_the_worker_holds_its_models_and_sources_keys_and_nothing_else` |
 | `ADR-063` | adr | yes | pass | `test/agent_worker_profile_digest_test.rb#test_a_widened_on_disk_profile_is_refused_for_a_bound_thread` |
 | `ADR-064` | adr | yes | pass | `test/chat_attachment_test.rb#test_a_text_file_reaches_the_model_as_material_before_the_question` |
+| `ADR-065` | adr | yes | pass | `test/work_loop_result_test.rb#test_a_view_that_breaks_the_schema_goes_back_to_the_model_and_is_never_stored` |
 | `API-tamoz-agent-Tamoz::Agent.build` | public_api | yes | pass | `test/public_api_test.rb#test_documented_inventory_matches_loaded_public_surface` |
 | `API-tamoz-agent-Tamoz::Agent::CLI.run` | public_api | yes | pass | `test/public_api_test.rb#test_documented_inventory_matches_loaded_public_surface` |
 | `API-tamoz-agent-Tamoz::Agent::CheckReceipt` | public_api | yes | pass | `test/public_api_test.rb#test_documented_inventory_matches_loaded_public_surface` |
@@ -483,6 +484,7 @@ generating run.
 | `API-tamoz-tools-Tamoz::Tools::VERSION` | public_api | yes | pass | `test/public_api_test.rb#test_documented_inventory_matches_loaded_public_surface` |
 | `CLI-approve` | cli_command | yes | pass | `test/autonomy_scorecard_test.rb#test_case_06_approval_resumes_the_same_occurrence` |
 | `CLI-ask` | cli_command | yes | pass | `test/agent_cli_test.rb#test_ask_creates_session_file` |
+| `CLI-backup` | cli_command | yes | pass | `test/agent_cli_operations_test.rb#test_backup_writes_a_copy_once_and_refuses_a_bad_timeout` |
 | `CLI-cancel` | cli_command | yes | pass | `test/agent_cli_test.rb#test_cancel_routes_to_terminal` |
 | `CLI-channel` | cli_command | yes | pass | `test/cli_channel_telegram_test.rb#test_the_first_private_sender_the_operator_confirms_is_allowed` |
 | `CLI-code` | cli_command | yes | pass | `test/cli_code_test.rb#test_code_runs_the_work_loop_and_exits_zero_on_a_verified_change` |
@@ -507,6 +509,7 @@ generating run.
 | `CLI-redirect` | cli_command | yes | pass | `test/agent_cli_test.rb#test_redirect_replaces_in_flight_goal` |
 | `CLI-reset` | cli_command | yes | pass | `test/context_control_exposure_test.rb#test_each_control_reachable_from_both_surfaces_yields_the_same_projection_fields` |
 | `CLI-resolve` | cli_command | yes | pass | `test/agent_cli_test.rb#test_resolve_records_a_human_effect_resolution` |
+| `CLI-result` | cli_command | yes | pass | `test/agent_cli_requests_test.rb#test_result_reads_the_answer_usage_and_digest_of_one_request` |
 | `CLI-resume` | cli_command | yes | pass | `test/agent_cli_test.rb#test_resume_collects_interrupt_answers` |
 | `CLI-schedule` | cli_command | yes | pass | `test/autonomy_scorecard_test.rb#test_case_02_interval_schedule_produces_exactly_one_occurrence` |
 | `CLI-service` | cli_command | yes | pass | `test/cli_service_test.rb#test_install_writes_one_private_job_per_child_and_loads_it` |
@@ -573,7 +576,7 @@ generating run.
 | `INV-59` | invariant | yes | missing | `—` |
 | `INV-60` | invariant | yes | missing | `—` |
 | `INV-61` | invariant | yes | missing | `—` |
-| `MIG-27` | migration | yes | pass | `test/sqlite_kernel_test.rb#test_creates_secure_migrated_database_and_closes_every_connection` |
+| `MIG-28` | migration | yes | pass | `test/sqlite_kernel_test.rb#test_creates_secure_migrated_database_and_closes_every_connection` |
 | `NG-arbitrary-shell` | non_goal | yes | pass | `test/agent_toolbox_test.rb#test_runs_only_a_configured_check_name_without_model_supplied_arguments` |
 | `NG-content-authority` | non_goal | yes | pass | `test/agent_skills_adversarial_test.rb#test_injection_payload_in_a_body_grants_nothing` |
 | `NG-plugin-api` | non_goal | yes | pass | `test/capability_registry_test.rb#test_built_in_sources_are_the_closed_set` |

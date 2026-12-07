@@ -33,9 +33,10 @@ class CancellationVisibilityTest < Minitest::Test
       request_id = request_ids(checkpoints).first
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: THREAD, request_id: 'cancel-301', payload: CANCEL_PAYLOAD, now: NOW + 2
+        thread_id: THREAD, request_id: 'cancel-301', target_request_id: request_id,
+        payload: CANCEL_PAYLOAD, now: NOW + 2
       )
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
 
       assert_equal 'Stopped, as you asked.',
                    drive_status(gateway, transport, store, 309, "/status #{ref(request_id)}")
@@ -57,11 +58,12 @@ class CancellationVisibilityTest < Minitest::Test
       request_id = request_ids(checkpoints).first
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: THREAD, request_id: 'cancel-302', payload: CANCEL_PAYLOAD, now: NOW + 2
+        thread_id: THREAD, request_id: 'cancel-302', target_request_id: request_id,
+        payload: CANCEL_PAYLOAD, now: NOW + 2
       )
       assert_equal :released,
                    store.complete_request(thread_id: THREAD, request_id:, settle_kind: 'answer')
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
 
       human = drive_status(gateway, transport, store, 308, "/status #{ref(request_id)}")
       text = drive_status(gateway, transport, store, 311, "/status #{ref(request_id)} --diagnostic")
@@ -84,11 +86,12 @@ class CancellationVisibilityTest < Minitest::Test
       fail_inbox_request!(checkpoints, request_id)
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: THREAD, request_id: 'cancel-304', payload: CANCEL_PAYLOAD, now: NOW + 2
+        thread_id: THREAD, request_id: 'cancel-304', target_request_id: request_id,
+        payload: CANCEL_PAYLOAD, now: NOW + 2
       )
       assert_equal :released,
                    store.complete_request(thread_id: THREAD, request_id:, settle_kind: 'failed')
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
 
       text = drive_status(gateway, transport, store, 312, "/status #{ref(request_id)} --diagnostic")
 
@@ -103,12 +106,14 @@ class CancellationVisibilityTest < Minitest::Test
   # The aggregate `/status` (no argument) exposes the newest live timeline of
   # the active request alongside the usual queue facts.
   def test_the_aggregate_status_carries_the_newest_live_timeline
-    with_engine do |store, _checkpoints, gateway, transport|
+    with_engine do |store, checkpoints, gateway, transport|
       bind_route!(store)
       serve_admission(gateway, transport, 303)
+      request_id = request_ids(checkpoints).first
 
       assert_equal :requested, store.request_cancellation(
-        thread_id: THREAD, request_id: 'cancel-303', payload: CANCEL_PAYLOAD, now: NOW + 2
+        thread_id: THREAD, request_id: 'cancel-303', target_request_id: request_id,
+        payload: CANCEL_PAYLOAD, now: NOW + 2
       )
 
       assert_equal 'Stopping, as you asked.', drive_status(gateway, transport, store, 306, '/status')
@@ -156,7 +161,7 @@ class CancellationVisibilityTest < Minitest::Test
         )
 
         runtime.checkpoints.enqueue_request(
-          thread_id: THREAD, request_id: "#{'d' * 63}1", operation: :turn,
+          thread_id: THREAD, request_id: "#{'c' * 63}1", operation: :turn,
           payload: { 'task' => 'Read note.txt' }, delivery: :queue
         )
 
@@ -180,8 +185,8 @@ class CancellationVisibilityTest < Minitest::Test
         requested_at = (Time.now.to_r * 1000).to_i
 
         assert_equal :requested, store.request_cancellation(
-          thread_id: THREAD, request_id: 'cancel-claim', payload: CANCEL_PAYLOAD,
-          now: Time.at(requested_at / 1000.0)
+          thread_id: THREAD, request_id: 'cancel-claim', target_request_id: "#{'c' * 63}1",
+          payload: CANCEL_PAYLOAD, now: Time.at(requested_at / 1000.0)
         )
 
         assert worker.poll_once
@@ -251,7 +256,7 @@ class CancellationVisibilityTest < Minitest::Test
         insert_request!(store, request_id: "#{'f' * 63}1")
 
         runtime.checkpoints.enqueue_request(
-          thread_id: THREAD, request_id: "#{'a' * 63}1", operation: :turn,
+          thread_id: THREAD, request_id: "#{'f' * 63}1", operation: :turn,
           payload: { 'task' => 'Read note.txt' }, delivery: :queue
         )
         first = Tamoz::Agent::Worker.new(
@@ -278,8 +283,8 @@ class CancellationVisibilityTest < Minitest::Test
         end
 
         assert_equal :requested, store.request_cancellation(
-          thread_id: THREAD, request_id: 'cancel-recover', payload: CANCEL_PAYLOAD,
-          now: Time.now
+          thread_id: THREAD, request_id: 'cancel-recover', target_request_id: "#{'f' * 63}1",
+          payload: CANCEL_PAYLOAD, now: Time.now
         )
 
         events = []
@@ -324,7 +329,7 @@ class CancellationVisibilityTest < Minitest::Test
         store = first.adapter.bind_comms_store(first.checkpoints)
         insert_request!(store, request_id: "#{'9' * 63}1")
         first.checkpoints.enqueue_request(
-          thread_id: THREAD, request_id: "#{'8' * 63}1", operation: :turn,
+          thread_id: THREAD, request_id: "#{'9' * 63}1", operation: :turn,
           payload: { 'task' => 'Read note.txt' }, delivery: :queue
         )
         crashing = Tamoz::Agent::Worker.new(
@@ -336,7 +341,8 @@ class CancellationVisibilityTest < Minitest::Test
         requested_at = Time.now
 
         assert_equal :requested, store.request_cancellation(
-          thread_id: THREAD, request_id: 'cancel-crash', payload: CANCEL_PAYLOAD, now: requested_at
+          thread_id: THREAD, request_id: 'cancel-crash', target_request_id: "#{'9' * 63}1",
+          payload: CANCEL_PAYLOAD, now: requested_at
         )
         first.checkpoints.enqueue_request(
           thread_id: THREAD, request_id: "#{'7' * 63}1", operation: :redirect,
@@ -518,7 +524,7 @@ class CancellationVisibilityTest < Minitest::Test
     row = store.__send__(:read, 'test.cancel.stamps') do |txn|
       txn.first('test.cancel.stamps', <<~SQL, [request_id])
         SELECT cancellation_requested_at_ms, cancellation_observed_at_ms
-        FROM tamoz_comms_requests WHERE request_id = ?
+        FROM tamoz_requests WHERE namespace = '[]' AND request_id = ?
       SQL
     end
 
@@ -563,7 +569,7 @@ class CancellationVisibilityTest < Minitest::Test
 
   def seed_durable_rows!(harness)
     reference = "r#{'a' * 10}"
-    harness.with_store do |store|
+    harness.with_store do |store, checkpoints|
       store.__send__(:transaction, 'test.view.insert') do |tx|
         binds = ["#{'a' * 63}1", 'telegram-ops', 1, CONVERSATION, THREAD, 'ops', 1, 'admitted',
                  ms(NOW), ms(NOW)]
@@ -576,10 +582,16 @@ class CancellationVisibilityTest < Minitest::Test
         SQL
       end
 
-      assert_equal :requested, store.request_cancellation(
-        thread_id: THREAD, request_id: 'cancel-view', payload: CANCEL_PAYLOAD, now: NOW + 2
+      checkpoints.enqueue_request(
+        thread_id: THREAD, request_id: "#{'a' * 63}1", operation: :turn,
+        payload: { 'task' => 'Read note.txt' }, delivery: :queue
       )
-      assert_equal :observed, store.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
+
+      assert_equal :requested, store.request_cancellation(
+        thread_id: THREAD, request_id: 'cancel-view', target_request_id: "#{'a' * 63}1",
+        payload: CANCEL_PAYLOAD, now: NOW + 2
+      )
+      assert_equal :observed, checkpoints.mark_cancellation_observed(thread_id: THREAD, now: NOW + 6)
     end
     reference
   end
@@ -596,7 +608,9 @@ class CancellationVisibilityTest < Minitest::Test
     end
 
     def with_store
-      with_checkpoints(dir, graph_name: 't') { |adapter, checkpoints| yield adapter.bind_comms_store(checkpoints) }
+      with_checkpoints(dir, graph_name: 't') do |adapter, checkpoints|
+        yield adapter.bind_comms_store(checkpoints), checkpoints
+      end
     end
   end
 end

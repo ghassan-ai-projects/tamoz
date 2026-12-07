@@ -7,7 +7,7 @@ module Tamoz
     class CLI
       # Runtime events as operator lines or JSON envelopes.
       class EventRenderer
-        ENVELOPE_SCHEMA = 1
+        ENVELOPE_SCHEMA = 'tamoz.event.v1'
         LINES = {
           task_started: ->(_) { 'Working...' },
           route_selected: ->(data) { "Route: #{data.fetch('route')}" },

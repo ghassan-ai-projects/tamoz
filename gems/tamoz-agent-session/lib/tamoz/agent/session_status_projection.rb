@@ -7,7 +7,7 @@ module Tamoz
     # includes model output, remote content, or authority-bearing payloads.
     # rubocop:disable Metrics/ModuleLength -- one bounded status-wire contract.
     module SessionStatusProjection
-      SCHEMA = 1
+      SCHEMA = 'tamoz.session_status.v1'
       EVENT_KINDS = %w[model_turn tool_started tool_result approval wait checkpoint handoff terminal].freeze
       DELIVERY_STATES = %w[not_reported not_applicable pending succeeded failed unknown].freeze
       EFFECT_STATES = %w[not_started pending waiting succeeded failed unknown terminal none].freeze
