@@ -2,7 +2,7 @@
 
 Tamoz is an operational agent: it reads a workspace, proposes reviewed plans, and — when explicitly enabled — edits files and runs configured checks. This page states the security boundary that constrains it. The authoritative policy lives in [../../SECURITY.md](../../SECURITY.md) and the executable clauses in [invariants.md](invariants.md).
 
-Current version: `0.1.0.alpha.1` (pre-release). This is pre-release software and must not yet control production systems or physical devices.
+Current version: `1.0.0.rc.1` (pre-release). This is pre-release software and must not yet control production systems or physical devices.
 
 ## Authority is local, intersected, content-addressed
 

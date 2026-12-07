@@ -2,7 +2,7 @@
 
 A signal plane for Tamoz that explains a turn, measures what it cost, proves what it did not do, and cannot change what it does. Source: [`docs/OBSERVABILITY_DESIGN.md`](../../docs/OBSERVABILITY_DESIGN.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Two gems
 

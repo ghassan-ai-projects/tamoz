@@ -8,6 +8,14 @@ from its public release line onward.
 
 ## [Unreleased]
 
+## [1.0.0.rc.1] - 2026-12-07
+
+The first release candidate for 1.0. All gems move from `0.1.0.alpha.1` to
+`1.0.0.rc.1` together. It is still a pre-release: ADR-059 (no backward
+compatibility before 1.0) stays in force until 1.0.0 final, so an install from
+`0.1.0.alpha.1` starts with a fresh database. Everything in this section shipped since
+`0.1.0.alpha.1`.
+
 ### Added
 
 - Rule promotion, Tamoz's part (ADR-055): every DIAGNOSE decision carries the

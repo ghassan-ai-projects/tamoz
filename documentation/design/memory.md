@@ -4,7 +4,7 @@ Tamoz Agent keeps three durable memory layers with distinct authority, lifecycle
 
 Source: [`docs/design-v0.1/MEMORY_DESIGN.md`](../../docs/design-v0.1/MEMORY_DESIGN.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## The three layers
 

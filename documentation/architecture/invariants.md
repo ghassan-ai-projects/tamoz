@@ -2,7 +2,7 @@
 
 Sixty-one clauses define the compatibility and correctness surface of Tamoz, and they are executable: each clause is backed by named conformance tests that the release audit runs. This page summarizes the contract by theme. The authoritative, full text — every clause's required behavior, the failure it prevents, and the conformance test shape — lives in the design archive at [../../docs/design-v0.1/INVARIANTS.md](../../docs/design-v0.1/INVARIANTS.md).
 
-Current version: `0.1.0.alpha.1` (pre-release). These semantics may change only through an ADR with a migration and new conformance tests.
+Current version: `1.0.0.rc.1` (pre-release). These semantics may change only through an ADR with a migration and new conformance tests.
 
 ## What the contract governs
 

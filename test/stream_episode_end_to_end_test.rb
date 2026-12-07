@@ -11,7 +11,7 @@ class StreamEpisodeEndToEndTest < Minitest::Test
 
   def worker(worker_runner)
     Stream::EpisodeWorker.new(
-      worker_version: "0.1.0.alpha.1",
+      worker_version: "1.0.0.rc.1",
       runner: worker_runner,
       lane_config: Tamoz::Agent::LaneConfig.build(
         "fast" => "flash", "deep" => "pro", "batch" => "flash"
@@ -37,7 +37,7 @@ class StreamEpisodeEndToEndTest < Minitest::Test
       runner = composition.fetch(:runner)
       artifact_store = runner.instance_variable_get(:@artifact_store)
       server_worker = Stream::EpisodeWorker.new(
-        worker_version: "0.1.0.alpha.1",
+        worker_version: "1.0.0.rc.1",
         runner:,
         lane_config: Tamoz::Agent::LaneConfig.build(
           "fast" => "flash", "deep" => "pro", "batch" => "flash"

@@ -56,7 +56,7 @@ class StreamEpisodeRealModelTest < Minitest::Test
     )
     app = Tamoz::Agent::EpisodeGraph.build(checkpointer:, nodes:)
     worker = Stream::EpisodeWorker.new(
-      worker_version: "0.1.0.alpha.1",
+      worker_version: "1.0.0.rc.1",
       lane_config: Tamoz::Agent::LaneConfig.build("fast" => "flash", "deep" => "pro", "batch" => "flash")
     )
     runner = Stream::EpisodeRunner.new(durable_runner: app.durable_runner, worker:)

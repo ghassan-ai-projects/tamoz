@@ -4,7 +4,7 @@ A Tamoz turn can be a durable **thread**: one SQLite file under a session
 directory that survives `kill -9`, resumes from its last committed barrier, and
 reconciles an interrupted effect from proven state instead of guessing.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Making a thread durable
 

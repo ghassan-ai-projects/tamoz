@@ -4,7 +4,7 @@ The `tamoz` executable is the whole operator surface — one CLI, one reference
 application. It has two shapes: a one-shot form for a single task, and a
 subcommand form for durable sessions and unattended operation.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Invocation forms
 

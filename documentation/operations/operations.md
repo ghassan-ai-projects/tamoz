@@ -5,7 +5,7 @@ Every durable thread is one SQLite file under `--session-dir`, named
 its request inbox, its leases, its effect journal, and its application store.
 Back up the file and you have backed up the thread.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 Read [`../limitations.md`](../limitations.md) for what is outside the fault
 model.

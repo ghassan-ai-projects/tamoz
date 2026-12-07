@@ -11,7 +11,7 @@ Use `tamoz ask` for a question or a small reviewed change. Use `tamoz code` for
 work that takes many steps: building a feature, a multi-file fix, or a change
 that needs a test written and run.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Run it
 

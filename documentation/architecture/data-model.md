@@ -2,7 +2,7 @@
 
 Tamoz persists durable state in a single SQLite database per runtime or session location: checkpoints, the request inbox, the effect journal, leases, schedules, the comms store, the circuit store, and the memory index. This page describes what each store holds and the migration regime that keeps the schema honest.
 
-Current version: `0.1.0.alpha.1` (pre-release). Schema `CURRENT_VERSION = 27`.
+Current version: `1.0.0.rc.1` (pre-release). Schema `CURRENT_VERSION = 27`.
 
 ## One database, many stores
 

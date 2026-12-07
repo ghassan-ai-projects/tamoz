@@ -4,7 +4,7 @@
 
 Sources: [`docs/design-v0.1/STREAMING_INPUT_DESIGN.md`](../../docs/design-v0.1/STREAMING_INPUT_DESIGN.md) (the architecture the worker implements) and [`../limitations.md`](../limitations.md) (the retirement of the previous engine).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## The EpisodeWorker service
 

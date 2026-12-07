@@ -2,7 +2,7 @@
 
 A durable, governed, two-way user channel for Tamoz Agent, without giving a chat message any authority it did not already have. The channel contract gem and the Telegram adapter are shipped; the current implementation boundary is recorded in the limitations page. Sources: [`docs/OBSERVABILITY_DESIGN.md`](../../docs/OBSERVABILITY_DESIGN.md) (shapes), [`docs/design-v0.1/INVARIANTS.md`](../../docs/design-v0.1/INVARIANTS.md) (invariants 56–58), and [`docs/design-v0.1/STREAMING_INPUT_DESIGN.md`](../../docs/design-v0.1/STREAMING_INPUT_DESIGN.md) (the connector-zone rule).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## 1. Decision
 

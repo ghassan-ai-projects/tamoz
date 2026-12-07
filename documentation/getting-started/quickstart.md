@@ -4,7 +4,7 @@ The golden path: clone Tamoz, verify the gate, ask a read-only question, then
 let it make a reviewed change. Allow time for `bundle install` (gRPC and sqlite3
 native builds) and one gate run before the first question.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 Full system requirements are on [`install.md`](install.md).
 

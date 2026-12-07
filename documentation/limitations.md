@@ -7,7 +7,7 @@ here must be exactly the gaps
 [`../docs/requirements-audit.json`](../docs/requirements-audit.json) measures,
 so this page cannot quietly fall behind the product.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 Read it before deciding whether Tamoz fits your problem.
 

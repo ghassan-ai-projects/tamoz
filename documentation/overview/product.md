@@ -2,7 +2,7 @@
 
 Tamoz is a Ruby-native durable agent framework: checkpointed, interruptible, observable, and evaluation-governed AI workflows. This page explains what Tamoz is, what it is not, who it is for, and why it exists.
 
-Current version: `0.1.0.alpha.1` (pre-release). Read [../limitations.md](../limitations.md) before building on it.
+Current version: `1.0.0.rc.1` (pre-release). Read [../limitations.md](../limitations.md) before building on it.
 
 ## What Tamoz is
 

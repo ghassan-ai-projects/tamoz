@@ -2,7 +2,7 @@
 
 This page is the mental model behind Tamoz. It introduces the five ideas everything else hangs on — the graph run, the checkpoint store, the reviewed change loop, durable sessions, and the authority boundary — and how they compose into one agent turn.
 
-Current version: `0.1.0.alpha.1` (pre-release). Terminology is stable within this version; the public vocabulary may move before 1.0.
+Current version: `1.0.0.rc.1` (pre-release). Terminology is stable within this version; the public vocabulary may move before 1.0.
 
 For definitions and when to use each concept, read the [concepts guide](../concepts.md).
 

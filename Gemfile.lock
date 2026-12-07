@@ -1,279 +1,279 @@
 PATH
   remote: gems/tamoz-agent-capabilities
   specs:
-    tamoz-agent-capabilities (0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-mcp (= 0.1.0.alpha.1)
-      tamoz-tools (= 0.1.0.alpha.1)
+    tamoz-agent-capabilities (1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-mcp (= 1.0.0.rc.1)
+      tamoz-tools (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent-cli
   specs:
-    tamoz-agent-cli (0.1.0.alpha.1)
-      tamoz-agent (= 0.1.0.alpha.1)
-      tamoz-agent-capabilities (= 0.1.0.alpha.1)
-      tamoz-agent-session (= 0.1.0.alpha.1)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-comms-gateway (= 0.1.0.alpha.1)
-      tamoz-concurrency (= 0.1.0.alpha.1)
-      tamoz-research (= 0.1.0.alpha.1)
-      tamoz-skills (= 0.1.0.alpha.1)
+    tamoz-agent-cli (1.0.0.rc.1)
+      tamoz-agent (= 1.0.0.rc.1)
+      tamoz-agent-capabilities (= 1.0.0.rc.1)
+      tamoz-agent-session (= 1.0.0.rc.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-comms-gateway (= 1.0.0.rc.1)
+      tamoz-concurrency (= 1.0.0.rc.1)
+      tamoz-research (= 1.0.0.rc.1)
+      tamoz-skills (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent-healing
   specs:
-    tamoz-agent-healing (0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-tools (= 0.1.0.alpha.1)
+    tamoz-agent-healing (1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-tools (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent-improvement
   specs:
-    tamoz-agent-improvement (0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-agent-memory (= 0.1.0.alpha.1)
-      tamoz-research (= 0.1.0.alpha.1)
+    tamoz-agent-improvement (1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-agent-memory (= 1.0.0.rc.1)
+      tamoz-research (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent-kernel
   specs:
-    tamoz-agent-kernel (0.1.0.alpha.1)
+    tamoz-agent-kernel (1.0.0.rc.1)
       net-http (~> 0.5)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-tools (= 0.1.0.alpha.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-tools (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent-memory
   specs:
-    tamoz-agent-memory (0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-sqlite (= 0.1.0.alpha.1)
-      tamoz-tools (= 0.1.0.alpha.1)
+    tamoz-agent-memory (1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-sqlite (= 1.0.0.rc.1)
+      tamoz-tools (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent-profile
   specs:
-    tamoz-agent-profile (0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-agent-profile (1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent-session
   specs:
-    tamoz-agent-session (0.1.0.alpha.1)
-      tamoz-agent-capabilities (= 0.1.0.alpha.1)
-      tamoz-agent-healing (= 0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-agent-memory (= 0.1.0.alpha.1)
-      tamoz-agent-profile (= 0.1.0.alpha.1)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-context-engine (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-graph (= 0.1.0.alpha.1)
-      tamoz-harness (= 0.1.0.alpha.1)
-      tamoz-research (= 0.1.0.alpha.1)
-      tamoz-tools (= 0.1.0.alpha.1)
+    tamoz-agent-session (1.0.0.rc.1)
+      tamoz-agent-capabilities (= 1.0.0.rc.1)
+      tamoz-agent-healing (= 1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-agent-memory (= 1.0.0.rc.1)
+      tamoz-agent-profile (= 1.0.0.rc.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-context-engine (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-graph (= 1.0.0.rc.1)
+      tamoz-harness (= 1.0.0.rc.1)
+      tamoz-research (= 1.0.0.rc.1)
+      tamoz-tools (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-agent
   specs:
-    tamoz-agent (0.1.0.alpha.1)
-      tamoz-agent-capabilities (= 0.1.0.alpha.1)
-      tamoz-agent-healing (= 0.1.0.alpha.1)
-      tamoz-agent-improvement (= 0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-agent-memory (= 0.1.0.alpha.1)
-      tamoz-agent-profile (= 0.1.0.alpha.1)
-      tamoz-agent-session (= 0.1.0.alpha.1)
-      tamoz-approval (= 0.1.0.alpha.1)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-comms (= 0.1.0.alpha.1)
-      tamoz-concurrency (= 0.1.0.alpha.1)
-      tamoz-graph (= 0.1.0.alpha.1)
-      tamoz-observability (= 0.1.0.alpha.1)
-      tamoz-skills (= 0.1.0.alpha.1)
-      tamoz-sqlite (= 0.1.0.alpha.1)
-      tamoz-tools (= 0.1.0.alpha.1)
+    tamoz-agent (1.0.0.rc.1)
+      tamoz-agent-capabilities (= 1.0.0.rc.1)
+      tamoz-agent-healing (= 1.0.0.rc.1)
+      tamoz-agent-improvement (= 1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-agent-memory (= 1.0.0.rc.1)
+      tamoz-agent-profile (= 1.0.0.rc.1)
+      tamoz-agent-session (= 1.0.0.rc.1)
+      tamoz-approval (= 1.0.0.rc.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-comms (= 1.0.0.rc.1)
+      tamoz-concurrency (= 1.0.0.rc.1)
+      tamoz-graph (= 1.0.0.rc.1)
+      tamoz-observability (= 1.0.0.rc.1)
+      tamoz-skills (= 1.0.0.rc.1)
+      tamoz-sqlite (= 1.0.0.rc.1)
+      tamoz-tools (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-approval
   specs:
-    tamoz-approval (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-approval (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-cancellation
   specs:
-    tamoz-cancellation (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-cancellation (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-comms-gateway
   specs:
-    tamoz-comms-gateway (0.1.0.alpha.1)
-      tamoz-comms (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-comms-gateway (1.0.0.rc.1)
+      tamoz-comms (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-comms
   specs:
-    tamoz-comms (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-comms (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-concurrency
   specs:
-    tamoz-concurrency (0.1.0.alpha.1)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-concurrency (1.0.0.rc.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-context-engine
   specs:
-    tamoz-context-engine (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-context-engine (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-core
   specs:
-    tamoz-core (0.1.0.alpha.1)
+    tamoz-core (1.0.0.rc.1)
       zeitwerk (~> 2.6)
 
 PATH
   remote: gems/tamoz-evals-runner
   specs:
-    tamoz-evals-runner (0.1.0.alpha.1)
+    tamoz-evals-runner (1.0.0.rc.1)
       base64 (~> 0.2)
-      tamoz-agent (= 0.1.0.alpha.1)
-      tamoz-agent-capabilities (= 0.1.0.alpha.1)
-      tamoz-agent-cli (= 0.1.0.alpha.1)
-      tamoz-agent-healing (= 0.1.0.alpha.1)
-      tamoz-agent-improvement (= 0.1.0.alpha.1)
-      tamoz-agent-kernel (= 0.1.0.alpha.1)
-      tamoz-agent-memory (= 0.1.0.alpha.1)
-      tamoz-agent-profile (= 0.1.0.alpha.1)
-      tamoz-agent-session (= 0.1.0.alpha.1)
-      tamoz-comms (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-evals (= 0.1.0.alpha.1)
-      tamoz-graph (= 0.1.0.alpha.1)
-      tamoz-mcp (= 0.1.0.alpha.1)
-      tamoz-sqlite (= 0.1.0.alpha.1)
-      tamoz-tools (= 0.1.0.alpha.1)
+      tamoz-agent (= 1.0.0.rc.1)
+      tamoz-agent-capabilities (= 1.0.0.rc.1)
+      tamoz-agent-cli (= 1.0.0.rc.1)
+      tamoz-agent-healing (= 1.0.0.rc.1)
+      tamoz-agent-improvement (= 1.0.0.rc.1)
+      tamoz-agent-kernel (= 1.0.0.rc.1)
+      tamoz-agent-memory (= 1.0.0.rc.1)
+      tamoz-agent-profile (= 1.0.0.rc.1)
+      tamoz-agent-session (= 1.0.0.rc.1)
+      tamoz-comms (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-evals (= 1.0.0.rc.1)
+      tamoz-graph (= 1.0.0.rc.1)
+      tamoz-mcp (= 1.0.0.rc.1)
+      tamoz-sqlite (= 1.0.0.rc.1)
+      tamoz-tools (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-evals
   specs:
-    tamoz-evals (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-evals (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-graph
   specs:
-    tamoz-graph (0.1.0.alpha.1)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-concurrency (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-graph (1.0.0.rc.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-concurrency (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
       zeitwerk (~> 2.6)
 
 PATH
   remote: gems/tamoz-harness
   specs:
-    tamoz-harness (0.1.0.alpha.1)
-      tamoz-context-engine (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-harness (1.0.0.rc.1)
+      tamoz-context-engine (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-mcp-websearch
   specs:
-    tamoz-mcp-websearch (0.1.0.alpha.1)
+    tamoz-mcp-websearch (1.0.0.rc.1)
       nokogiri (~> 1.18)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-mcp (= 0.1.0.alpha.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-mcp (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-mcp
   specs:
-    tamoz-mcp (0.1.0.alpha.1)
+    tamoz-mcp (1.0.0.rc.1)
       faraday (~> 2.0)
       mcp (~> 1.1)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-observability
   specs:
-    tamoz-observability (0.1.0.alpha.1)
-      tamoz-concurrency (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-observability (1.0.0.rc.1)
+      tamoz-concurrency (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-otel
   specs:
-    tamoz-otel (0.1.0.alpha.1)
-      tamoz-concurrency (= 0.1.0.alpha.1)
-      tamoz-observability (= 0.1.0.alpha.1)
+    tamoz-otel (1.0.0.rc.1)
+      tamoz-concurrency (= 1.0.0.rc.1)
+      tamoz-observability (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-research
   specs:
-    tamoz-research (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-research (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-scheduler
   specs:
-    tamoz-scheduler (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-scheduler (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-skills
   specs:
-    tamoz-skills (0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-skills (1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-sqlite
   specs:
-    tamoz-sqlite (0.1.0.alpha.1)
+    tamoz-sqlite (1.0.0.rc.1)
       sqlite3 (~> 2.9)
-      tamoz-approval (= 0.1.0.alpha.1)
-      tamoz-graph (= 0.1.0.alpha.1)
-      tamoz-scheduler (= 0.1.0.alpha.1)
-      tamoz-stream (= 0.1.0.alpha.1)
+      tamoz-approval (= 1.0.0.rc.1)
+      tamoz-graph (= 1.0.0.rc.1)
+      tamoz-scheduler (= 1.0.0.rc.1)
+      tamoz-stream (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-stream
   specs:
-    tamoz-stream (0.1.0.alpha.1)
+    tamoz-stream (1.0.0.rc.1)
       google-protobuf (~> 4.35)
       grpc (~> 1.83)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-talk
   specs:
-    tamoz-talk (0.1.0.alpha.1)
-      tamoz-comms (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
+    tamoz-talk (1.0.0.rc.1)
+      tamoz-comms (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-telegram
   specs:
-    tamoz-telegram (0.1.0.alpha.1)
-      tamoz-comms (= 0.1.0.alpha.1)
+    tamoz-telegram (1.0.0.rc.1)
+      tamoz-comms (= 1.0.0.rc.1)
 
 PATH
   remote: gems/tamoz-tools
   specs:
-    tamoz-tools (0.1.0.alpha.1)
-      tamoz-cancellation (= 0.1.0.alpha.1)
-      tamoz-core (= 0.1.0.alpha.1)
-      tamoz-skills (= 0.1.0.alpha.1)
+    tamoz-tools (1.0.0.rc.1)
+      tamoz-cancellation (= 1.0.0.rc.1)
+      tamoz-core (= 1.0.0.rc.1)
+      tamoz-skills (= 1.0.0.rc.1)
 
 GEM
   remote: https://rubygems.org/
@@ -529,38 +529,38 @@ CHECKSUMS
   sqlite3 (2.9.5) sha256=04572973a3f943ad50a8adfffc8dd752a5f06e4c3db2026f71838fed8a982606
   sqlite3 (2.9.5-arm64-darwin) sha256=d0cf444a70fc9395d513cfbcc1e6719e224aa645314e3824cb0474c721425aa2
   sqlite3 (2.9.5-x86_64-linux-gnu) sha256=233dbcb6714148dd23bc5aeb33e8efd6eac974969564ddd5794c23d5f52b231e
-  tamoz-agent (0.1.0.alpha.1)
-  tamoz-agent-capabilities (0.1.0.alpha.1)
-  tamoz-agent-cli (0.1.0.alpha.1)
-  tamoz-agent-healing (0.1.0.alpha.1)
-  tamoz-agent-improvement (0.1.0.alpha.1)
-  tamoz-agent-kernel (0.1.0.alpha.1)
-  tamoz-agent-memory (0.1.0.alpha.1)
-  tamoz-agent-profile (0.1.0.alpha.1)
-  tamoz-agent-session (0.1.0.alpha.1)
-  tamoz-approval (0.1.0.alpha.1)
-  tamoz-cancellation (0.1.0.alpha.1)
-  tamoz-comms (0.1.0.alpha.1)
-  tamoz-comms-gateway (0.1.0.alpha.1)
-  tamoz-concurrency (0.1.0.alpha.1)
-  tamoz-context-engine (0.1.0.alpha.1)
-  tamoz-core (0.1.0.alpha.1)
-  tamoz-evals (0.1.0.alpha.1)
-  tamoz-evals-runner (0.1.0.alpha.1)
-  tamoz-graph (0.1.0.alpha.1)
-  tamoz-harness (0.1.0.alpha.1)
-  tamoz-mcp (0.1.0.alpha.1)
-  tamoz-mcp-websearch (0.1.0.alpha.1)
-  tamoz-observability (0.1.0.alpha.1)
-  tamoz-otel (0.1.0.alpha.1)
-  tamoz-research (0.1.0.alpha.1)
-  tamoz-scheduler (0.1.0.alpha.1)
-  tamoz-skills (0.1.0.alpha.1)
-  tamoz-sqlite (0.1.0.alpha.1)
-  tamoz-stream (0.1.0.alpha.1)
-  tamoz-talk (0.1.0.alpha.1)
-  tamoz-telegram (0.1.0.alpha.1)
-  tamoz-tools (0.1.0.alpha.1)
+  tamoz-agent (1.0.0.rc.1)
+  tamoz-agent-capabilities (1.0.0.rc.1)
+  tamoz-agent-cli (1.0.0.rc.1)
+  tamoz-agent-healing (1.0.0.rc.1)
+  tamoz-agent-improvement (1.0.0.rc.1)
+  tamoz-agent-kernel (1.0.0.rc.1)
+  tamoz-agent-memory (1.0.0.rc.1)
+  tamoz-agent-profile (1.0.0.rc.1)
+  tamoz-agent-session (1.0.0.rc.1)
+  tamoz-approval (1.0.0.rc.1)
+  tamoz-cancellation (1.0.0.rc.1)
+  tamoz-comms (1.0.0.rc.1)
+  tamoz-comms-gateway (1.0.0.rc.1)
+  tamoz-concurrency (1.0.0.rc.1)
+  tamoz-context-engine (1.0.0.rc.1)
+  tamoz-core (1.0.0.rc.1)
+  tamoz-evals (1.0.0.rc.1)
+  tamoz-evals-runner (1.0.0.rc.1)
+  tamoz-graph (1.0.0.rc.1)
+  tamoz-harness (1.0.0.rc.1)
+  tamoz-mcp (1.0.0.rc.1)
+  tamoz-mcp-websearch (1.0.0.rc.1)
+  tamoz-observability (1.0.0.rc.1)
+  tamoz-otel (1.0.0.rc.1)
+  tamoz-research (1.0.0.rc.1)
+  tamoz-scheduler (1.0.0.rc.1)
+  tamoz-skills (1.0.0.rc.1)
+  tamoz-sqlite (1.0.0.rc.1)
+  tamoz-stream (1.0.0.rc.1)
+  tamoz-talk (1.0.0.rc.1)
+  tamoz-telegram (1.0.0.rc.1)
+  tamoz-tools (1.0.0.rc.1)
   unicode-display_width (3.2.0) sha256=0cdd96b5681a5949cdbc2c55e7b420facae74c4aaf9a9815eee1087cb1853c42
   unicode-emoji (4.2.0) sha256=519e69150f75652e40bf736106cfbc8f0f73aa3fb6a65afe62fefa7f80b0f80f
   uri (1.1.1) sha256=379fa58d27ffb1387eaada68c749d1426738bd0f654d812fcc07e7568f5c57c6

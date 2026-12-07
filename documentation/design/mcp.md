@@ -2,7 +2,7 @@
 
 `tamoz-mcp` is the Model Context Protocol capability boundary: a first-class client/host that consumes remote capabilities without letting a remote server redefine local policy, durability, or trust. Source: [`docs/design-v0.1/MCP_DESIGN.md`](../../docs/design-v0.1/MCP_DESIGN.md).
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## Native at the edge, SDK for the wire
 

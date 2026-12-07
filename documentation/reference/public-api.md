@@ -5,7 +5,7 @@ set of constants and methods, and any divergence from that declaration fails
 the test suite. This page is a summary and a pointer — the machine-readable
 inventory is the source of truth.
 
-Current version: `0.1.0.alpha.1` (pre-release).
+Current version: `1.0.0.rc.1` (pre-release).
 
 ## What is audited
 

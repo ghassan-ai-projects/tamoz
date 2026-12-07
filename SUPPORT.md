@@ -27,7 +27,7 @@ Open an issue when you have:
 
 A good issue includes:
 
-- the **version** you are on (for example `0.1.0.alpha.1`) and how you installed it;
+- the **version** you are on (for example `1.0.0.rc.1`) and how you installed it;
 - your **environment** — Ruby version, operating system, and relevant toolchain;
 - the **command** you ran, exactly as you ran it;
 - the **actual vs expected behavior**;

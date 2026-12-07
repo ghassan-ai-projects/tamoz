@@ -212,7 +212,7 @@ class PackagingTest < Minitest::Test
       stdout, stderr, status = Open3.capture3(environment, RbConfig.ruby, "-e", script)
       assert status.success?, stderr
       result = JSON.parse(stdout)
-      assert_equal "0.1.0.alpha.1", result.fetch("version")
+      assert_equal "1.0.0.rc.1", result.fetch("version")
       assert Pathname.new(result.fetch("feature")).realpath.to_s.start_with?(Pathname.new(environment.fetch("GEM_HOME")).realpath.to_s)
       assert_equal false, result.fetch("agent_loaded")
       assert_equal false, result.fetch("evals_loaded")
@@ -1014,10 +1014,10 @@ class PackagingTest < Minitest::Test
       end
 
       yield environment.merge(
-        "TAMOZ_WEBSEARCH_GEM_LIB" => File.join(install_root, "gems", "tamoz-mcp-websearch-0.1.0.alpha.1", "lib"),
-        "TAMOZ_MCP_GEM_LIB" => File.join(install_root, "gems", "tamoz-mcp-0.1.0.alpha.1", "lib"),
-        "TAMOZ_CORE_GEM_LIB" => File.join(install_root, "gems", "tamoz-core-0.1.0.alpha.1", "lib"),
-        "TAMOZ_CANCELLATION_GEM_LIB" => File.join(install_root, "gems", "tamoz-cancellation-0.1.0.alpha.1", "lib")
+        "TAMOZ_WEBSEARCH_GEM_LIB" => File.join(install_root, "gems", "tamoz-mcp-websearch-1.0.0.rc.1", "lib"),
+        "TAMOZ_MCP_GEM_LIB" => File.join(install_root, "gems", "tamoz-mcp-1.0.0.rc.1", "lib"),
+        "TAMOZ_CORE_GEM_LIB" => File.join(install_root, "gems", "tamoz-core-1.0.0.rc.1", "lib"),
+        "TAMOZ_CANCELLATION_GEM_LIB" => File.join(install_root, "gems", "tamoz-cancellation-1.0.0.rc.1", "lib")
       )
     end
   end
