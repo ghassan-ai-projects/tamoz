@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'yaml'
+require 'tamoz/agent/errors'
 
 module Tamoz
   module Agent
@@ -25,8 +26,12 @@ module Tamoz
           entry(provider:, model:)&.fetch('max_concurrent_requests', nil) || 1
         end
 
-        # Seconds to wait for one response; a reasoning model may think past the default.
-        def request_timeout(provider:, model:)
+        # Seconds to wait for one response: the operator's setting (TAMOZ_REQUEST_TIMEOUT_S) for every route,
+        # else the route's own, since a reasoning model may think past the default.
+        def request_timeout(provider:, model:, environment: {})
+          operator = environment['TAMOZ_REQUEST_TIMEOUT_S']
+          return operator_timeout(operator) if operator
+
           entry(provider:, model:)&.fetch('request_timeout_s', nil) || DEFAULT_REQUEST_TIMEOUT_S
         end
 
@@ -35,6 +40,13 @@ module Tamoz
         def entry(provider:, model:) = routes["#{provider}/#{model}"]
 
         private
+
+        def operator_timeout(text)
+          seconds = Integer(text, exception: false)
+          raise ModelCallError.new(code: 'request_timeout_invalid') unless seconds&.positive?
+
+          seconds
+        end
 
         def load_routes
           data = YAML.safe_load_file(DATA, aliases: false)

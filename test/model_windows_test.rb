@@ -55,6 +55,23 @@ class ModelWindowsTest < Minitest::Test
     assert_equal [600, 120, 600], timeouts
   end
 
+  def test_the_operator_sets_the_time_limit_of_a_model_call_for_every_route
+    env = { 'ZAI_API_KEY' => 'sk-test', 'DEEPSEEK_API_KEY' => 'sk-test', 'TAMOZ_REQUEST_TIMEOUT_S' => '5' }
+    routes = [%w[zai glm-5.3-flash], %w[deepseek deepseek-flash]]
+    timeouts = routes.map do |provider, model|
+      FACTORY.build(provider:, model:, profile_role: nil, environment: env).instance_variable_get(:@timeout_seconds)
+    end
+
+    assert_equal [5, 5], timeouts
+    %w[0 -1 soon].each do |wrong|
+      error = assert_raises(Tamoz::Agent::ModelCallError) do
+        FACTORY.build(provider: 'zai', model: 'glm-5.3-flash', profile_role: nil,
+                      environment: env.merge('TAMOZ_REQUEST_TIMEOUT_S' => wrong))
+      end
+      assert_equal 'request_timeout_invalid', error.code
+    end
+  end
+
   def test_a_route_carries_its_pinned_concurrency_and_an_unpinned_one_runs_one_at_a_time
     assert_equal 4, MW.max_concurrent_requests(provider: 'zai', model: 'glm-5.3-flash')
     assert_equal 1, MW.max_concurrent_requests(provider: 'deepseek', model: 'deepseek-flash')
