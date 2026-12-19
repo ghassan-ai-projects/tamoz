@@ -23,6 +23,7 @@ Current version: `1.0.0.rc.1` (pre-release).
 | `TAMOZ_CONFIG_HOME` | Redirects the whole operator config tree (profiles, registries) |
 | `TAMOZ_LEASE_TTL` | Writer lease TTL in seconds, within `(0, 30]` |
 | `TAMOZ_CONTEXT_WINDOW` | Context window in tokens for the work loop, overriding the route's recorded window (a profile role's `normalized_settings.context_window` wins over it) |
+| `TAMOZ_REQUEST_TIMEOUT_S` | Seconds one model call may take, a whole number above 0, for every route, overriding the route's recorded `request_timeout_s` and the default of 120 |
 | `TAMOZ_WEBSEARCH_GRANT` / `TAMOZ_WEBSEARCH_EGRESS` / `TAMOZ_WEBSEARCH_PROVIDER` | Governed websearch gates |
 
 A profile role may ask the provider for a reasoning level with `normalized_settings.reasoning_effort`

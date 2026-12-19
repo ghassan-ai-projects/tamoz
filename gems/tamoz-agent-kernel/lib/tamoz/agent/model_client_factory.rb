@@ -59,7 +59,7 @@ module Tamoz
             endpoint:, model:, provider: name, api_key:, safety:, gateway:,
             pause:, headers: client_headers(descriptor),
             reasoning_effort: profile_setting(profile_role, 'reasoning_effort'),
-            timeout_seconds: timeout_seconds || ModelWindows.request_timeout(provider: name, model:),
+            timeout_seconds: timeout_seconds || ModelWindows.request_timeout(provider: name, model:, environment:),
             context_window: context_window || configured_context_window(profile_role, environment, name, model),
             provider_configuration_digest: Tamoz::Core.digest(
               "tamoz.agent.model.configuration.v1\n", configuration
