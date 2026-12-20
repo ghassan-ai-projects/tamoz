@@ -87,7 +87,8 @@ module Tamoz
         candidates.each do |path|
           break if results.length >= Toolbox::MAX_SEARCH_RESULTS
 
-          results.concat(search_file(path, query, remaining: Toolbox::MAX_SEARCH_RESULTS - results.length))
+          results.concat(search_file(path, query, remaining: Toolbox::MAX_SEARCH_RESULTS - results.length,
+                                                  target: base))
         rescue Regexp::TimeoutError
           raise ToolArgumentError, 'regular expression is too slow; use a simpler pattern'
         rescue SystemCallError, IOError
@@ -167,11 +168,15 @@ module Tamoz
         end
       end
 
-      def search_file(path, query, remaining:)
+      def search_file(path, query, remaining:, target:)
         return [] if path.size > Toolbox::MAX_FILE_BYTES
 
         content = path.read(encoding: Encoding::UTF_8)
-        return [] unless content.valid_encoding?
+        unless content.valid_encoding?
+          return [] unless path == target
+
+          raise ToolArgumentError, "#{path.relative_path_from(toolbox.root)}: file is not valid UTF-8 text"
+        end
 
         content.each_line.with_index(1).each_with_object([]) do |(line, number), matches|
           matches << "#{path.relative_path_from(toolbox.root)}:#{number}:#{line.chomp}" if matches?(line, query)

@@ -510,14 +510,17 @@ class AgentToolboxTest < Minitest::Test
     end
   end
 
-  def test_search_text_skips_a_file_that_is_not_valid_utf8_text
+  def test_search_text_skips_a_non_utf8_file_in_a_folder_and_refuses_it_as_the_target
     Dir.mktmpdir("tamoz-toolbox") do |root|
       File.binwrite(File.join(root, "bad.png"), "\x89PNG\xFF\xFE")
       File.write(File.join(root, "good.txt"), "hello world", encoding: Encoding::UTF_8)
       toolbox = Tamoz::Agent::Toolbox.new(root:)
 
       assert_equal "good.txt:1:hello world", toolbox.execute("search_text", "query" => "hello", "path" => ".")
-      assert_equal "No matches.", toolbox.execute("search_text", "query" => "PNG", "path" => "bad.png")
+      error = assert_raises(Tamoz::Agent::ToolError) do
+        toolbox.execute("search_text", "query" => "PNG", "path" => "bad.png")
+      end
+      assert_equal "bad.png: file is not valid UTF-8 text", error.message
     end
   end
 
