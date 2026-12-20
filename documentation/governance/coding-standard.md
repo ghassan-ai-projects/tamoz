@@ -55,7 +55,7 @@ to it.
 
 - `# frozen_string_literal: true` is the first line of every file.
 - One class or module per file; the file path mirrors the constant path
-  (`Tamoz::Agent::Session` → `gems/tamoz-agent/lib/tamoz/agent/session.rb`) and
+  (`Tamoz::Agent::Session` → `gems/tamoz-agent-session/lib/tamoz/agent/session.rb`) and
   Zeitwerk autoloads it. No circular requires; `require` only at the top of a file.
 - Gem entrypoints (`gems/<gem>/lib/<gem>.rb`) stay thin: load the namespace, let
   Zeitwerk resolve the rest.
