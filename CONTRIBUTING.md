@@ -64,7 +64,8 @@ Every pull request must pass:
 - `rake docs:check` — the documentation tree: links and index coverage;
 - the quality ratchets under `rake quality:*` — Reek against the committed
   baseline, the SimpleCov line/branch floor, and the Enola architecture check;
-- CI on Ruby 3.3, 3.4, and 4.0.
+- CI: RuboCop and `rake ci` on the Ruby in `.ruby-version`. CI does not run at all
+  when a change touches only `.md` files, `docs/` or `documentation/`.
 
 Changes touching durability, MCP, packaging, or committed evidence artifacts
 additionally require `rake ci_full`. The full bar is documented in

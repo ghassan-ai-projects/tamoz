@@ -16,7 +16,7 @@ bundle exec rake ci                          # everyday gate, with the lint abov
 LANG=C LC_ALL=C bundle exec rake ci_full     # complete gate; repeat with en_US.UTF-8
 ```
 
-- `rake ci` includes enola. CI runs neither enola nor RuboCop, so only your local run checks them.
+- CI runs RuboCop and `rake ci`, never `ci_full`, and has no enola, so only your local run checks architecture.
 - Run `ci_full` for durability (migrations included), MCP, packaging, or committed evidence.
 - Do not hand-fix leftover offenses in code you changed from your main session: give them to a small-model subagent
   if you can, else report them.

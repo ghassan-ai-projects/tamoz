@@ -23,7 +23,7 @@ export DEEPSEEK_API_KEY='...'
 rbenv exec bundle install
 ```
 
-The runtime names its model once (`tamoz setup --chat deepseek/deepseek-v4-flash`);
+The runtime names its model once (`tamoz setup --chat deepseek/deepseek-flash`);
 a single command may name another with `--provider` and `--model` together.
 
 Use the credential and model names for the provider you actually selected. Do

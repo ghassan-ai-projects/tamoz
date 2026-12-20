@@ -80,6 +80,20 @@ class DocumentationSurfaceTest < Minitest::Test
     assert_equal GEM_ROOTS.keys.sort, documented.sort
   end
 
+  MODEL_ROUTE = %r{--provider\s+([a-z][\w-]*)\s+--model\s+([\w./-]+)|--chat\s+([a-z][\w-]*)/([\w./-]+)}
+
+  def test_the_docs_name_only_recorded_model_routes
+    named = [README, *ROOT.glob("documentation/**/*.md")].flat_map do |path|
+      text(path).scan(MODEL_ROUTE).map { |match| [path.relative_path_from(ROOT).to_s, *match.compact] }
+    end
+    unrecorded = named.reject do |_path, provider, model|
+      provider == "fixture" || Tamoz::Agent::ModelWindows.window(provider:, model:)
+    end
+
+    refute_empty named
+    assert_empty unrecorded
+  end
+
   # The limitations page must disclose exactly the release-blocking gaps the
   # audit MEASURED. If a gap closes, this fails until the page stops claiming
   # it; if a new gap opens, this fails until the page discloses it.
