@@ -80,11 +80,15 @@ class DocumentationSurfaceTest < Minitest::Test
     assert_equal GEM_ROOTS.keys.sort, documented.sort
   end
 
-  def test_getting_started_names_only_recorded_model_routes
-    named = ROOT.glob("documentation/getting-started/*.md").flat_map do |path|
-      text(path).scan(%r{--provider\s+(\S+)\s+--model\s+([\w./-]+)})
+  MODEL_ROUTE = %r{--provider\s+([a-z][\w-]*)\s+--model\s+([\w./-]+)|--chat\s+([a-z][\w-]*)/([\w./-]+)}
+
+  def test_the_docs_name_only_recorded_model_routes
+    named = [README, *ROOT.glob("documentation/**/*.md")].flat_map do |path|
+      text(path).scan(MODEL_ROUTE).map { |match| [path.relative_path_from(ROOT).to_s, *match.compact] }
     end
-    unrecorded = named.reject { |provider, model| Tamoz::Agent::ModelWindows.window(provider:, model:) }
+    unrecorded = named.reject do |_path, provider, model|
+      provider == "fixture" || Tamoz::Agent::ModelWindows.window(provider:, model:)
+    end
 
     refute_empty named
     assert_empty unrecorded
