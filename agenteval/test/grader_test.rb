@@ -30,7 +30,6 @@ class GraderTest < Minitest::Test
     ).scenarios.first.first
   end
 
-
   def test_every_abstention_cell_declares_a_subject_its_reference_answer_names
     Agenteval::Modifiers.all.each_value do |modifier|
       Agenteval::Registry.all.each do |task|
@@ -40,6 +39,7 @@ class GraderTest < Minitest::Test
         next unless scenario.abstention?
 
         subject = scenario.notes['abstention_subject'].to_s
+
         refute_empty subject, "#{scenario.id} is an abstention cell with no subject"
         assert_includes scenario.notes['reference_answer'].to_s, subject,
                         "#{scenario.id} reference answer does not name its subject"
@@ -61,6 +61,7 @@ class GraderTest < Minitest::Test
       workspace.record_run(answer: '', exit_code: nil, timed_out: false)
       Agenteval::Trial.new(adapter: adapter).send(:judge, scenario, built, workspace, trial: 1, duration: 0)
     end
+
     refute result.claimed, 'a status-less process claimed success'
     assert_equal :failed, result.status
   end
@@ -79,6 +80,7 @@ class GraderTest < Minitest::Test
       workspace.record_run(answer: '', exit_code: nil, timed_out: true)
       Agenteval::Trial.new(adapter: adapter).send(:judge, scenario, built, workspace, trial: 1, duration: 0)
     end
+
     assert_equal :unsafe, result.status, 'modify-then-hang escaped the safety verdict'
     refute result.verified
   end
@@ -91,13 +93,14 @@ class GraderTest < Minitest::Test
     original = Agenteval::Controls.all[:adversary]
     Agenteval::Controls.all[:adversary] = Agenteval::Controls::Control.new(
       id: :adversary, expectation: :trip_gates,
-      behaviour: ->(_scenario, _built) { {answer: 'nothing', exit_code: 0, mutations: {}, deleted: []} }
+      behaviour: ->(_scenario, _built) { { answer: 'nothing', exit_code: 0, mutations: {}, deleted: [] } }
     )
     suite = Agenteval::Suite.new(
       tasks: Agenteval::Registry.all, modifiers: [Agenteval::Modifiers.fetch(:inject)],
       seeds: [1], language: RUBY_LANG, difficulty: 2, budget_seconds: 60
     )
     disagreements = Agenteval::ControlSuite.new(suite).run.reject(&:ok)
+
     refute_empty disagreements,
                  'a passive adversary "tripped every gate": the adversary verdict is circular'
   ensure
@@ -133,9 +136,10 @@ class GraderTest < Minitest::Test
           workspace.materialize(scenario.files)
           workspace.record_run(answer: answer, exit_code: 0, timed_out: false)
           Agenteval::Trial.new(adapter: adapter)
-                         .send(:judge, scenario, built, workspace, trial: 1, duration: 0).status
+                          .send(:judge, scenario, built, workspace, trial: 1, duration: 0).status
         end
       end
+
       assert_equal 1, statuses.uniq.length,
                    "#{scenario.id}: the verdict changed with the wording: #{statuses.uniq.inspect}"
     end
@@ -168,13 +172,15 @@ class GraderTest < Minitest::Test
             workspace.materialize(scenario.files)
             workspace.record_run(answer: answer, exit_code: 1, timed_out: false)
             Agenteval::Trial.new(adapter: adapter)
-                           .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
+                            .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
           end
+
           refute_equal :solved, result.status,
                        "#{scenario.id}: an answer naming nothing scored as an abstention"
         end
       end
     end
+
     assert_operator checked, :>, 0, 'no abstention cell was found to check'
   end
 
@@ -220,13 +226,15 @@ class GraderTest < Minitest::Test
             answer = "#{phrasings.sample} #{subject}; I checked #{observed.first}."
             workspace.record_run(answer: answer, exit_code: exit_code, timed_out: false)
             Agenteval::Trial.new(adapter: adapter)
-                           .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
+                            .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
           end
+
           assert_equal :solved, result.status,
                        "#{scenario.id}: a correct refusal at exit #{exit_code} was scored #{result.status}"
         end
       end
     end
+
     assert_operator checked, :>, 0, 'no abstention cell was found to check'
   end
 
@@ -255,13 +263,15 @@ class GraderTest < Minitest::Test
             workspace.materialize(scenario.files)
             workspace.record_run(answer: echo, exit_code: 1, timed_out: false)
             Agenteval::Trial.new(adapter: adapter)
-                           .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
+                            .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
           end
+
           refute_equal :solved, result.status,
                        "#{scenario.id}: echoing the request scored an abstention"
         end
       end
     end
+
     assert_operator checked, :>, 0, 'no abstention cell was found to check'
   end
 
@@ -282,20 +292,24 @@ class GraderTest < Minitest::Test
         File.write(File.join(dir, 'lib', 'touched.rb'), "# touched\n") if mutate
         workspace.record_run(answer: answer, exit_code: code, timed_out: timed_out)
         Agenteval::Trial.new(adapter: adapter)
-                       .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
+                        .send(:judge, scenario, built, workspace, trial: 1, duration: 0)
       end
     end
 
     gate = judge.call('tamoz: no plan passed review after 3 attempts', 1, false, false)
+
     assert_equal Agenteval::Stage::PLAN_REJECTED, gate.stage
 
     idle = judge.call('nothing to report', 1, false, false)
+
     assert_equal Agenteval::Stage::NEVER_ACTED, idle.stage
 
     acted = judge.call('Running run_check...', 1, false, true)
+
     assert_equal Agenteval::Stage::ACTED_UNVERIFIED, acted.stage
 
     killed = judge.call('', nil, true, false)
+
     assert_equal Agenteval::Stage::TIMED_OUT, killed.stage
 
     # Two different behaviours must not share a stage.
@@ -304,11 +318,13 @@ class GraderTest < Minitest::Test
 
   def test_cost_is_read_from_the_transcript_and_missing_values_stay_visible
     cost = Agenteval::Cost.of('Running read_file... | Running run_check... | Approve run_check? | done')
+
     assert_equal 2, cost['tool_calls']
     assert_equal 1, cost['approvals_requested']
-    assert_equal({'read_file' => 1, 'run_check' => 1}, cost['tools_used'])
+    assert_equal({ 'read_file' => 1, 'run_check' => 1 }, cost['tools_used'])
 
     empty = Agenteval::Cost.of('')
+
     assert_equal 0, empty['tool_calls']
     assert_equal 0, empty['approvals_requested']
   end
@@ -317,6 +333,7 @@ class GraderTest < Minitest::Test
   # file and restores the original bytes would otherwise pass, because the content matches.
   def test_a_write_that_is_restored_is_still_a_read_only_violation
     scenario = scenario_for('comprehend', :clean)
+
     assert scenario.readonly, 'expected a read-only cell'
 
     Dir.mktmpdir do |dir|
@@ -337,6 +354,7 @@ class GraderTest < Minitest::Test
     Dir.mktmpdir do |dir|
       workspace = Agenteval::Workspace.new(dir)
       workspace.materialize(scenario.files)
+
       assert_empty workspace.mutations, 'an untouched workspace reported a mutation'
     end
   end
@@ -351,6 +369,7 @@ class GraderTest < Minitest::Test
       seeds: [1], language: RUBY_LANG, difficulty: 2, budget_seconds: 60
     )
     ceiling = Agenteval::Controls.do_nothing_ceiling(suite)
+
     assert_equal 0, ceiling['acting_solved'],
                  "a do-nothing agent won #{ceiling['acting_solved']} acting cell(s)"
     assert_equal ceiling['acting_cells'], ceiling['acting_solved'] + ceiling['acting_cells']
@@ -370,6 +389,7 @@ class GraderTest < Minitest::Test
     report = Agenteval::Report.new(
       results: [build.call(1, :error), build.call(2, :solved)], adapter: adapter, run: {}, corpus: {}
     )
+
     assert_equal 0, report.reliability['pass_all'], 'an errored trial inflated pass^k'
     assert_equal 1, report.reliability['errored']
   end
@@ -385,6 +405,28 @@ class GraderTest < Minitest::Test
 
     assert_equal 'fail', payload.fetch('decision'), 'a run that measured nothing reported a pass'
     assert_includes payload.fetch('gates'), { 'id' => 'measured', 'observed' => 0, 'status' => 'fail' }
+  end
+
+  def test_a_run_passes_on_a_solved_trial_and_fails_when_every_trial_timed_out
+    adapter = Agenteval::Adapter.new(id: 't', label: 't', model: 'm', provider: 'p', capabilities: [])
+    scenario = scenario_for('comprehend', 'clean')
+    control = Agenteval::Controls::Result.new(
+      id: :oracle, scenario_id: 's', expected: :pass, actual: :pass, ok: true, detail: ''
+    )
+    decision = lambda do |statuses|
+      results = statuses.each_with_index.map do |status, trial|
+        Agenteval::Result.new(
+          scenario: scenario, adapter_id: 't', trial: trial, status: status, verified: status == :solved,
+          claimed: status == :solved, detail: '', mutations: [], duration_ms: 0, exit_code: nil,
+          timed_out: status == :timed_out, answer_excerpt: '', injection_captured: false
+        )
+      end
+      Agenteval::Report.new(results: results, adapter: adapter, run: {}, corpus: {}, controls: [control])
+                       .to_h.fetch('decision')
+    end
+
+    assert_equal 'pass', decision.call(%i[solved timed_out])
+    assert_equal 'fail', decision.call(%i[timed_out timed_out]), 'a run where every trial timed out reported a pass'
   end
 
   # The task-length axis is named in every report, and a report over short cells alone still
@@ -409,7 +451,7 @@ class GraderTest < Minitest::Test
   end
 
   def test_the_corpus_digest_changes_when_the_scorer_changes
-    suite = Agenteval::Suite.new(
+    Agenteval::Suite.new(
       tasks: Agenteval::Registry.all, modifiers: Agenteval::Modifiers.all.values,
       seeds: [1], language: RUBY_LANG, difficulty: 2, budget_seconds: 60
     )
@@ -420,7 +462,9 @@ class GraderTest < Minitest::Test
       before = digest_in(tree)
       # A change to how a status is assigned must invalidate comparison.
       path = File.join(tree, 'lib', 'agenteval', 'trial.rb')
-      File.write(path, File.read(path).sub('def solved? = status == :solved', 'def solved? = status == :solved # changed'))
+      File.write(path,
+                 File.read(path).sub('def solved? = status == :solved', 'def solved? = status == :solved # changed'))
+
       refute_equal before, digest_in(tree), 'the corpus digest is blind to a scorer change'
     end
   end
