@@ -279,6 +279,25 @@ class AgentToolboxTest < Minitest::Test
     end
   end
 
+  def test_a_check_that_leaves_a_background_process_behind_returns_by_its_timeout
+    Dir.mktmpdir("tamoz-toolbox") do |root|
+      toolbox = Tamoz::Agent::Toolbox.new(
+        root:,
+        allow_changes: true,
+        checks: {"leaky" => ["/bin/sh", "-c", "sleep 8 & echo done"]},
+        check_timeout: 1
+      )
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+      result = toolbox.execute("run_check", "name" => "leaky")
+
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+      assert_equal "exit_0", result.outcome
+      assert_equal "done\n", result.stdout
+      assert_operator elapsed, :<, 3.0
+    end
+  end
+
   def test_run_check_strips_credential_environment_but_keeps_the_rest
     Dir.mktmpdir("tamoz-toolbox") do |root|
       probe = 'puts [ENV.key?("TAMOZ_TEST_API_KEY"), ENV.key?("PATH")].inspect'
