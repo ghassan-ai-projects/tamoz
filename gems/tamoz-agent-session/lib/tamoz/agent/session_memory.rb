@@ -89,8 +89,8 @@ module Tamoz
           plan_digest: plan_digest(state), statement: episode_statement(state, verification),
           outcome: state.fetch(:terminal_reason)
         )
-      rescue StandardError
-        nil
+      rescue StandardError => e
+        warn "tamoz: this turn's experience was not remembered (#{e.class})"
       end
 
       COMPLETED = %w[completed completed_without_check check_passed done verified_no_changes reported].freeze
