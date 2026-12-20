@@ -91,6 +91,8 @@ module Tamoz
 
       SINGLE_ARG_SUBCOMMANDS = %w[list].freeze
 
+      TASK_HANDLERS = %i[cmd_ask cmd_code cmd_investigate cmd_deep_research cmd_follow_up cmd_redirect].freeze
+
       THREAD_ID_PATTERN = /\A[A-Za-z0-9_\-.]{1,64}\z/
 
       # What a test may put in place of the real thing: the model factory and the channel registry.
@@ -151,15 +153,21 @@ module Tamoz
       end
 
       def dispatch_subcommand(subcommand, options, argv)
-        @policy.validate_check_config(options)
-        @policy.validate_profile_usage(options, subcommand)
-
         handler = SUBCOMMAND_HANDLERS.fetch(subcommand) do
           raise OptionParser::InvalidArgument, "unknown subcommand: #{subcommand}"
         end
+        return task_help if TASK_HANDLERS.include?(handler) && %w[-h --help].include?(argv.first)
+
+        @policy.validate_check_config(options)
+        @policy.validate_profile_usage(options, subcommand)
         arguments = SINGLE_ARG_SUBCOMMANDS.include?(subcommand) ? [options] : [options, argv]
 
         __send__(handler, *arguments)
+      end
+
+      def task_help
+        @parser.parse(['--help'])
+        0
       end
 
       def run_one_shot(options, argv)

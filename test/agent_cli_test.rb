@@ -98,14 +98,29 @@ class AgentCLITest < Minitest::Test
 
   def test_help_after_a_task_verb_prints_help_and_builds_no_model
     with_cli_workspace do |workspace, session_dir|
-      built = []
-      out = StringIO.new
+      %w[ask code follow-up redirect].each do |verb|
+        built = []
+        out = StringIO.new
 
-      status = run_cli(["ask", "--help"], workspace:, session_dir:, out:, factory: ->(options) { built << options })
+        status = Tamoz::Agent::CLI.run(["--session-dir", session_dir, "--root", workspace, verb, "--help"],
+                                       out:, err: StringIO.new, env: {}, model_factory: ->(options) { built << options })
 
-      assert_equal 0, status
-      assert_includes out.string, "Usage: tamoz [global-options] [subcommand] [options] [ARGS]"
-      assert_empty built
+        assert_equal [0, []], [status, built], verb
+        assert_includes out.string, "Usage: tamoz [global-options] [subcommand] [options] [ARGS]"
+      end
+    end
+  end
+
+  def test_help_after_a_read_only_task_verb_comes_before_its_refusal_of_changes
+    with_cli_workspace do |workspace, session_dir|
+      %w[investigate deep-research].each do |verb|
+        out = StringIO.new
+
+        status = run_cli([verb, "-h"], workspace:, session_dir:, out:, factory: ->(_options) { flunk "built a model" })
+
+        assert_equal 0, status, verb
+        assert_includes out.string, "Usage: tamoz [global-options] [subcommand] [options] [ARGS]"
+      end
     end
   end
 

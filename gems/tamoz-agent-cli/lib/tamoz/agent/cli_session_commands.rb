@@ -427,7 +427,6 @@ module Tamoz
 
       def control_value!(argv, label)
         words = argv.take_while { |word| word != '--' }
-        print_help if %w[-h --help].include?(words.first)
         option = words.find { |word| @parser.option?(word) }
         if option
           raise OptionParser::InvalidOption,
@@ -438,11 +437,6 @@ module Tamoz
         raise OptionParser::MissingArgument, label if value.empty?
 
         value
-      end
-
-      def print_help
-        @parser.parse(['--help'])
-        throw :tamoz_subcommand_help, 0
       end
 
       # JSON mode prints the projection document itself (the stable session-layer
