@@ -10,7 +10,7 @@ module Tamoz
     # Every request is a bounded JSON call; the response body is streamed and
     # abandoned past `max_response_bytes` (typed Comms::ResponseTooLargeError;
     # never buffered unbounded); a 429 carries the server's authoritative
-    # retry_after, a network timeout on a send is AmbiguousDeliveryError
+    # retry_after, a network failure on a send is AmbiguousDeliveryError
     # (genuinely irreconcilable, design §10), and an auth failure is
     # AuthenticationError (never a retry).
     # :reek:TooManyStatements, :reek:BooleanParameter, :reek:ControlParameter
