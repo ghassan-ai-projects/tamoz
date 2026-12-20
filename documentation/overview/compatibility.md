@@ -17,7 +17,7 @@ Current version: `1.0.0.rc.1` (pre-release).
 | gRPC | `grpc` `~> 1.83`, `google-protobuf` `~> 4.35` | The supervised EpisodeWorker for the stream runtime |
 | Telegram | Telegram Bot API, stdlib-only HTTP | `tamoz-telegram` implements the `Tamoz::Comms::Transport` seam |
 | JSON | canonical digesting | RFC-8785 canonical JSON serialization (JCS) with a stored digest epoch |
-| Database migrations | One checksummed migration builds the schema; no upgrade path | Schema `CURRENT_VERSION = 27`; ordinals are never reused, and a database at another version is refused |
+| Database migrations | One checksummed migration builds the schema; no upgrade path | Schema `CURRENT_VERSION = 28`; ordinals are never reused, and a database at another version is refused |
 
 ### Gems and their runtime dependencies
 

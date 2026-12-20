@@ -2,7 +2,7 @@
 
 Tamoz persists durable state in a single SQLite database per runtime or session location: checkpoints, the request inbox, the effect journal, leases, schedules, the comms store, the circuit store, and the memory index. This page describes what each store holds and the migration regime that keeps the schema honest.
 
-Current version: `1.0.0.rc.1` (pre-release). Schema `CURRENT_VERSION = 27`.
+Current version: `1.0.0.rc.1` (pre-release). Schema `CURRENT_VERSION = 28`.
 
 ## One database, many stores
 
@@ -37,6 +37,7 @@ erDiagram
 
 - **`tamoz_requests`** — the durable queue. Enqueue deduplicates before lease acquisition, allocates backend order (`enqueue_sequence`), and persists payload digest and delivery mode. Claim-next is fenced FIFO; redirect records target/cancellation once and reconciles in-flight effects (invariant 53).
 - **`tamoz_request_transitions`** — the durable transition history for every request.
+- **`tamoz_request_changes`** — one row for each transition, written in the transaction that writes the transition; its `change_id` only grows and is never reused, so a reader that has seen `change_id = n` has seen every change below it (`queue changes`). A thread purge leaves its rows. A request also holds when a cancel was asked and when the worker observed it (`cancellation_requested_at_ms`, `cancellation_observed_at_ms`).
 
 ### Effect journal
 

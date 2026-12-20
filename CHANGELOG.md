@@ -8,6 +8,26 @@ from its public release line onward.
 
 ## [Unreleased]
 
+### Added
+
+- What Tamoz Agent Studio asked of the runtime (decided with the owner on 2026-12-07; plan in
+  `docs/STUDIO_REQUESTS_PLAN.md`): `queue add --request-id` (the same id again is one request), `queue changes` (every
+  request status change after a cursor), `queue cancel`, `result` (one request's state, end reason, answer, report or
+  declared result, usage and digest), `backup` (with `--timeout`), `status --json` with `drained`, and a
+  `worker.heartbeat` line for every idle poll pass. Every `--json` document of these commands and every worker event
+  names its shape in `schema`, listed in `documentation/reference/machine-outputs.md`.
+- A profile's `work:` section (`max_model_calls`, `max_tool_calls`, `max_seconds`, an optional pinned `skill`), inside
+  the profile digest, and `harness.result`: one declared result kind that a read-only turn with probes may end with
+  (the tool `return_<name>`, checked against a schema file inside the runtime directory; ADR-065).
+- `TAMOZ_REQUEST_TIMEOUT_S`: the time limit, in whole seconds, of one model call for every route.
+
+### Changed
+
+- The `model_calls` budget now also counts the work route's `model.converse.*` steps; before, a work-route turn never
+  met it.
+- The cancel stamp moves from the comms request to the request itself, and the schema is 28 (`0028.sql` replaces
+  `0027.sql`; no upgrade path, ADR-059): a database of schema 27 is refused. `tamoz_request_changes` is new.
+
 ## [1.0.0.rc.1] - 2026-12-07
 
 The first release candidate for 1.0. All gems move from `0.1.0.alpha.1` to
