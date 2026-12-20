@@ -51,8 +51,8 @@ on. Run `tamoz <subcommand> --help` for a subcommand's own options.
 
 Where the rest of the line is the task (`ask`, `code`, `investigate`,
 `deep-research`, `follow-up`, `redirect` and the one-shot form), options go
-before the verb. One of the global options above written after it (`--json`,
-`--model=NAME`) is a usage error, not task text; any other word, `--force`
+before the verb. An option that `tamoz --help` lists, written after it (`--json`,
+`--model=NAME`), is a usage error, not task text; any other word, `--force`
 included, stays task text. `--help` or `-h` as the first word after one of
 those verbs prints the global help and exits 0 before anything else is checked
 or started; `-h` later in the task is task text. Text after a bare `--` is always
@@ -67,8 +67,8 @@ Work you are watching, against a session directory.
 |---|---|---|
 | `ask` | Start a new turn on a thread | `TASK` (positional) |
 | `code` | Start a coding turn in the durable tool-calling work loop; needs `--allow-changes` or a profile, and a known context window (profile role `normalized_settings.context_window`, `TAMOZ_CONTEXT_WINDOW`, or the route's recorded window). See [the coding guide](../guides/coding.md) | `TASK` (positional) |
-| `investigate` | Start a read-only investigation turn in the work loop: the operator's probes (`sources.probes`), then a findings report whose every finding cites a probe that answered; proposals are not executed; refuses `--allow-changes`. See [the investigation guide](../guides/investigation.md) | `TASK` (positional), `--json` |
-| `deep-research` | Start a read-only deep-research turn: the research plan is shown and answered (go, changes, or stop) before any search; research subagents search and read pages through `sources.websearch`; the cited report and its run folder are saved under the workspace's `research/`; refuses `--allow-changes`. See [the deep-research guide](../guides/deep-research.md) | `QUESTION` (positional), `--json` |
+| `investigate` | Start a read-only investigation turn in the work loop: the operator's probes (`sources.probes`), then a findings report whose every finding cites a probe that answered; proposals are not executed; refuses `--allow-changes`. See [the investigation guide](../guides/investigation.md) | `TASK` (positional); `--json` before the verb |
+| `deep-research` | Start a read-only deep-research turn: the research plan is shown and answered (go, changes, or stop) before any search; research subagents search and read pages through `sources.websearch`; the cited report and its run folder are saved under the workspace's `research/`; refuses `--allow-changes`. See [the deep-research guide](../guides/deep-research.md) | `QUESTION` (positional); `--json` before the verb |
 | `probes` | Validate and list the operator's probe catalog without starting any MCP server | `--json` |
 | `skills` | `list`, `show NAME`, `check` (against the authoring bar) and `path NAME` read the skills that `--skills DIR` and `--bundled-skills` load; `new NAME` scaffolds a skill, `create NAME` drafts one from a verified thread, `promote CANDIDATE_DIR` installs a staged candidate on a named person's approval. See [the operator guide](../guides/agent-operator.md) | `--skills DIR`, `--bundled-skills`, `--dir DIR` (new), `--from-session THREAD` (create), `--approver NAME` (promote) |
 | `memory` | `list [QUERY]`, `show ID`, `forget ID`, `consolidate`: the operator's view of durable memory in the runtime database (`<runtime-dir>/runtime.sqlite3`), shared with every channel the worker serves, scoped to `--root` when given and otherwise to the runtime's workspace (needs `sources.memory` enabled in the runtime config) | `--runtime-dir`, `--root` |
