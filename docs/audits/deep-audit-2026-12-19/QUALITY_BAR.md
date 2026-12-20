@@ -76,7 +76,7 @@ Scripted or fixture providers in these tests prove plumbing only.
 | D2 | `rake ci_full` under `LANG=C` and under `en_US.UTF-8`: no red that was green at the baseline | PASS: UTF-8 3,588 runs, 0 failures, 0 errors. `LANG=C` 18 errors, the same 18 on unchanged main. Slow lane, each of 45 files run by name: 44 green, one red in both locales and on unchanged main |
 | D3 | `bundle exec rubocop` on changed files: no new offense | PASS: 1,469 files inspected, no offenses |
 | D4 | Architecture map: `diff_snapshot` shows no new cycle or unintended coupling | PASS: `rake quality:architecture` exit 0 with the baseline pinned at `f9e67b6c`; no new cycle or layer finding |
-| D5 | One live conveyor story (`s1-a`, row 1) passes after the merge, as it did before (real model: this is the only row that is behavior evidence) | OPEN: not yet run with the real model. The two runs so far used a key my script had damaged, so they prove plumbing only. See the loop log |
+| D5 | One live conveyor story (`s1-a`, row 1) passes after the merge, as it did before (real model: this is the only row that is behavior evidence) | PASS (2026-12-21, real model `glm-5.3-flash`, branch head `439bc4b8`): the Go test passed in 920 s; 4 episodes, 4 model calls, 9,375 tokens in and 7,642 out; no refused request; 4 plant commands succeeded; outcome valid, beats `do_nothing` and policies b1 to b4. One run, on the branch only: the owner asked for a proof that it works, so unchanged main was not run with the real model |
 
 ## E. Simplicity and standards
 
@@ -158,5 +158,4 @@ All gate runs were made in clean detached copies: unchanged main (`f9e67b6c`) an
   unchanged main too.
 - Real executable: `--help` after each of the six task verbs exits 0 with the help text; `ask fix it --json`,
   `ask fix it --model=x` and `ask what does ruby --version print` exit 64 with the hint.
-- Live conveyor story with the real model: not run yet. One tiny direct request showed the key works. The run waits
-  for another session that is using the same model.
+- Live conveyor story with the real model (2026-12-21): passed on the branch, 4 model calls. See row D5.
