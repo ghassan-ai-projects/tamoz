@@ -507,6 +507,83 @@ class SQLiteEffectJournalTest < Minitest::Test
     end
   end
 
+  def test_reconciliation_refuses_a_foreign_writer_row_scope_but_not_a_lost_lease
+    with_effect_store do |_adapter, _app, store, execution_id|
+      decision = nil
+      stale = nil
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.a.start",
+        ttl: store.writer_ttl
+      ) do |writer|
+        decision = prepare_effect(
+          writer.effects,
+          execution_id:,
+          task_id: "task.reconcile.scope",
+          safety: :reconcilable
+        )
+        writer.effects.start(
+          key: decision.record.key,
+          attempt_token: decision.attempt_token
+        )
+      end
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.a.recover",
+        ttl: store.writer_ttl
+      ) do |writer|
+        stale = writer.effects
+        assert_equal :reconcile, prepare_effect(
+          stale,
+          execution_id:,
+          task_id: "task.reconcile.scope",
+          safety: :reconcilable
+        ).action
+      end
+
+      dispositions = %i[completed not_applied unknown]
+      [["thread.b", []], ["thread.effects", ["child"]]].each do |thread_id, namespace|
+        store.open_writer(
+          thread_id:,
+          namespace:,
+          owner_id: "owner.foreign",
+          ttl: store.writer_ttl
+        ) do |writer|
+          dispositions.each do |disposition|
+            error = assert_raises(Tamoz::CheckpointConflictError) do
+              writer.effects.reconcile(
+                key: decision.record.key,
+                disposition:,
+                actor: "reconciler.foreign",
+                evidence: {"observed" => "after"}
+              )
+            end
+            assert_match(/outside the writer row scope/, error.message)
+          end
+        end
+      end
+
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.a.current",
+        ttl: store.writer_ttl
+      ) do |writer|
+        assert_equal :reconcile, writer.effects.fetch(decision.record.key).status
+        reconciled = stale.reconcile(
+          key: decision.record.key,
+          disposition: :completed,
+          actor: "reconciler.a",
+          evidence: {"observed" => "after"}
+        )
+        assert_equal :return, reconciled.action
+        assert_equal :succeeded, reconciled.record.status
+      end
+    end
+  end
+
   def test_durable_runner_rejects_an_unbound_effect_journal
     Dir.mktmpdir("tamoz-effect-context") do |directory|
       adapter = Tamoz::SQLite::Adapter.new(
