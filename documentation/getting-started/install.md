@@ -101,7 +101,7 @@ export OPENAI_API_KEY="..."
 ```
 
 For another provider, name both the provider and model (`--provider deepseek
---model deepseek-v4-flash`). The provider's credential remains in its normal
+--model deepseek-flash`). The provider's credential remains in its normal
 environment variable.
 
 ```bash

@@ -42,7 +42,7 @@ normal environment variable:
 
 ```bash
 export DEEPSEEK_API_KEY="..."
-rbenv exec bundle exec tamoz --provider deepseek --model deepseek-v4-flash --root . "..."
+rbenv exec bundle exec tamoz --provider deepseek --model deepseek-flash --root . "..."
 ```
 
 With a runtime (`--runtime-dir`), the model comes from its config (`tamoz setup --chat PROVIDER/MODEL`).
