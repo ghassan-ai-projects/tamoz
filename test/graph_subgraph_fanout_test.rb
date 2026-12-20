@@ -75,5 +75,34 @@ class GraphSubgraphFanoutTest < Minitest::Test
     assert_predicate result, :failed?
     assert_equal %w[b c], Array.new(finished.length) { finished.pop }.sort
   end
+
+  def test_call_many_fails_with_a_typed_error_when_a_child_pauses
+    child = Tamoz.graph(name: 'fanout-asking-child', version: '1') do
+      state :label, default: ''
+      state :answer, default: ''
+      node(:ask, implementation_name: 'fanout.asking.child', version: '1') do |state, context|
+        { answer: Tamoz.interrupt({ 'question' => state[:label] }, context).to_s }
+      end
+      edge Tamoz::START, :ask
+      edge :ask, Tamoz::END
+    end.compile
+    parent = Tamoz.graph(name: 'fanout-asking-parent', version: '1') do
+      state :answers, reduce: :append, default: []
+      node(:fan, implementation_name: 'fanout.asking.parent', version: '1') do |_state, context|
+        outputs = child.call_many(%w[a b].map { |label| { label: } }, context)
+        { answers: outputs.map { |output| output.fetch(:answer) } }
+      end
+      edge Tamoz::START, :fan
+      edge :fan, Tamoz::END
+    end.compile(checkpointer: Tamoz::Graph::MemoryCheckpointer.new)
+
+    result = parent.invoke({}, thread: 'thread:ask', request_id: 'r1', execution_id: 'e1', concurrency: :inline)
+
+    assert_predicate result, :failed?
+    error = result.errors.first.original
+
+    assert_instance_of Tamoz::ConfigurationError, error
+    assert_match(/fanout-asking-child paused under call_many/, error.message)
+  end
 end
 # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
