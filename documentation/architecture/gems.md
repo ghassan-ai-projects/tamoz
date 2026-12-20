@@ -107,9 +107,9 @@ Two edges deserve emphasis:
 | `tamoz-skills` | Portable Agent Skills: the inert compiler, tree-digest identity, the catalog, attributed rendering and digest-pinned resource reads. Grants no authority | `tamoz-core` |
 | `tamoz-tools` | Workspace toolbox, the skill tools, and the sealed capability host | `tamoz-core`, `tamoz-cancellation`, `tamoz-skills` |
 | `tamoz-context-engine` | Context-window management for agent loops: frozen request header and request series, append-only surface, spill, pruner, compaction, token meter, cache accounting, trace | `tamoz-core` |
-| `tamoz-harness` | The coding-harness protocol: digest-pinned prompt pack, persona and preferences, project guidance, living plan, tool-call parsing, loop budgets and repeat guard, finish contract, handoff | `tamoz-context-engine`, `tamoz-core` |
+| `tamoz-harness` | The coding-harness protocol: digest-pinned prompt pack, persona and preferences, project guidance, living plan, tool-call parsing, loop budgets and repeat guard, finish contract, handoff | `tamoz-context-engine`, `tamoz-core`, `json_schemer ~> 2.4` |
 | `tamoz-research` | The rules of a deep-research run behind one facade: plans, waves, cited sources checked against the pages read, the ledger and stop rule, the report and run folder. Pure: no I/O | `tamoz-core` |
-| `tamoz-mcp` | Governed MCP client/host over the official Ruby SDK | `tamoz-core`, `tamoz-cancellation`, `mcp ~> 1.1` |
+| `tamoz-mcp` | Governed MCP client/host over the official Ruby SDK | `tamoz-core`, `tamoz-cancellation`, `mcp ~> 1.1`, `faraday ~> 2.0` |
 | `tamoz-mcp-websearch` | Governed operator-side websearch egress adapter; preserves `Tamoz::Mcp::Websearch` | `tamoz-mcp`, `tamoz-core`, `nokogiri ~> 1.18` |
 | `tamoz-comms` | Channel contract gem: values, identity/admission policy, rendering, the `Transport` seam, and the structural `CommsStore` contract. Never opens a socket | `tamoz-core` |
 | `tamoz-comms-gateway` | Long-running `Gateway` and `DeliveryDrainer` process boundary over caller-injected transport, store, checkpoint, control, and effect-binding seams | `tamoz-comms`, `tamoz-core` |
@@ -118,7 +118,7 @@ Two edges deserve emphasis:
 | `tamoz-otel` | Bounded OTLP/HTTP exporter for observability signals | `tamoz-concurrency`, `tamoz-observability` |
 | `tamoz-telegram` | Telegram Bot API transport implementing the `Tamoz::Comms::Transport` seam; stdlib-only HTTP | `tamoz-comms` |
 | `tamoz-talk` | Browser talk transport implementing the `Tamoz::Comms::Transport` seam: hardened stdlib HTTP server, in-memory inbox confirmed by the next poll, the talk page | `tamoz-comms`, `tamoz-core` |
-| `tamoz-agent-kernel` | The deliberation substrate: episode records/receipts, reasoning documents, the plan/review/execute/verify engine, `EffectDispatcher`, witness gateway/verifier, catalogs, the agent error taxonomy, and the provider/env-key catalog | `tamoz-core`, `tamoz-tools` |
+| `tamoz-agent-kernel` | The deliberation substrate: episode records/receipts, reasoning documents, the plan/review/execute/verify engine, `EffectDispatcher`, witness gateway/verifier, catalogs, the agent error taxonomy, and the provider/env-key catalog | `tamoz-core`, `tamoz-tools`, `net-http ~> 0.5` |
 | `tamoz-agent-capabilities` | Sealed capability catalog over toolbox, skills, MCP, browser, and database sources | `tamoz-agent-kernel`, `tamoz-core`, `tamoz-mcp`, `tamoz-tools` |
 | `tamoz-agent-memory` | Durable memory: `Memory::Engine` assembling admission, retrieval, lifecycle (deletion with receipts), consolidation into wisdom, behavior transitions | `tamoz-agent-kernel`, `tamoz-core`, `tamoz-sqlite`, `tamoz-tools` |
 | `tamoz-agent-healing` | Bounded self-healing: typed failure contract, classification with abstention, immutable digest-bound rules, reviewed remediation protocol, promotion gate | `tamoz-agent-kernel`, `tamoz-core`, `tamoz-tools` |
@@ -128,7 +128,7 @@ Two edges deserve emphasis:
 | `tamoz-agent-cli` | The `tamoz` executable: worker/schedule/profile/session/comms command groups over the runtime; the family's only executable | `tamoz-agent`, `tamoz-agent-session`, `tamoz-agent-capabilities`, `tamoz-comms-gateway`, `tamoz-research`, `tamoz-skills`, `tamoz-cancellation`, `tamoz-concurrency` |
 | `tamoz-agent` | The deliberative agent runtime as a library: session state machine over the graph, worker/durable execution, capability and transport wiring | `tamoz-agent-session`, `tamoz-agent-improvement`, `tamoz-agent-healing`, `tamoz-agent-profile`, `tamoz-agent-capabilities`, `tamoz-agent-memory`, `tamoz-agent-kernel`, `tamoz-cancellation`, `tamoz-concurrency`, `tamoz-skills`, `tamoz-tools`, `tamoz-graph`, `tamoz-sqlite`, `tamoz-comms`, `tamoz-approval`, `tamoz-observability` |
 | `tamoz-evals` | Artifact schemas, canonical JSON, evidence values, verifier decisions and release evidence. Development/release gem; nothing depends on it | `tamoz-core` |
-| `tamoz-evals-runner` | Evaluation harnesses, scorecards, treatments and benchmarks. Inputs are caller-owned and supplied through an explicit manifest or adapter | `tamoz-evals`, selected runtime gems |
+| `tamoz-evals-runner` | Evaluation harnesses, scorecards, treatments and benchmarks. Inputs are caller-owned and supplied through an explicit manifest or adapter | `tamoz-agent`, `tamoz-agent-capabilities`, `tamoz-agent-cli`, `tamoz-agent-healing`, `tamoz-agent-improvement`, `tamoz-agent-kernel`, `tamoz-agent-memory`, `tamoz-agent-profile`, `tamoz-agent-session`, `tamoz-comms`, `tamoz-core`, `tamoz-evals`, `tamoz-graph`, `tamoz-mcp`, `tamoz-sqlite`, `tamoz-tools`, `base64 ~> 0.2` |
 
 ## Dependency rules that are enforced, not suggested
 
