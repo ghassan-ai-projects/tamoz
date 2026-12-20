@@ -14,6 +14,7 @@ TamozGemspec.build(
   dependencies: [
     ['tamoz-agent-kernel', "= #{Tamoz::Agent::Improvement::VERSION}"],
     ['tamoz-agent-memory', "= #{Tamoz::Agent::Improvement::VERSION}"],
+    ['tamoz-agent-profile', "= #{Tamoz::Agent::Improvement::VERSION}"],
     ['tamoz-research', "= #{Tamoz::Agent::Improvement::VERSION}"]
   ]
 )
