@@ -7,10 +7,7 @@ module Tamoz
       module_function
 
       def canonical(target, workspace_root)
-        target = target.to_s
-        return target if target.include?('://') && !target.split('/').include?('..')
-
-        absolute = File.absolute_path(target, workspace_root)
+        absolute = File.absolute_path(target.to_s, workspace_root)
         File.exist?(absolute) ? File.realpath(absolute) : absolute
       end
     end

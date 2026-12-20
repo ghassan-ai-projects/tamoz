@@ -70,9 +70,11 @@ class ApprovalEngineTest < Minitest::Test
     Dir.mktmpdir do |workspace|
       File.write(File.join(workspace, '.env'), 'FAKE=1')
       File.symlink('.env', File.join(workspace, 'link.txt'))
+      Dir.mkdir(File.join(workspace, 'x:'))
+      File.symlink('../.env', File.join(workspace, 'x:', 'link.txt'))
       toolbox = Tamoz::Tools::Toolbox.new(root: workspace)
 
-      ['~/../link.txt', 'x://../link.txt'].each do |spelling|
+      ['~/../link.txt', 'x://../link.txt', 'x://link.txt'].each do |spelling|
         request = eng.build_request(tool: 'read_file', argv: [], targets: [spelling], effect_class: :bounded,
                                     session_id: 's1', workspace_root: workspace)
 
