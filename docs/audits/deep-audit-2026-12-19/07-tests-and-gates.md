@@ -142,7 +142,7 @@ unrelated code change.
   (numbering, links, catalog sync of `documentation/adr/`), `adr:verify` (every ADR's evidence still exists).
 - The validator that `design:validate` runs is itself under the ignored tree: `Rakefile:330` is
   `ruby "docs/design-v0.1/validate_design.rb"`. A change to the validator alone runs no check.
-- Tests that read the ignored paths (`grep -lE "['\"/](docs|documentation)/" test/*_test.rb` → 11 files).
+- Tests that read the ignored paths (a search of `test/*_test.rb` for a path that starts with `docs/` or `documentation/` → 11 files).
   Eight of them are in the everyday lane: `documentation_test.rb`, `documentation_tree_test.rb`,
   `documentation_surface_test.rb`, `comms_adr049_consistency_test.rb`, `dependency_review_test.rb`,
   `openclaw_scenario_corpus_test.rb`, `openclaw_mission_controls_test.rb`, `openclaw_mission_runner_test.rb`.
