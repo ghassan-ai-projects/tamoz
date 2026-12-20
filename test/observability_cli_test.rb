@@ -56,6 +56,20 @@ class ObservabilityCLITest < Minitest::Test
     end
   end
 
+  def test_a_worker_whose_journal_cannot_open_says_that_tracing_is_off
+    Dir.mktmpdir do |directory|
+      not_a_directory = File.join(directory, 'runtime')
+      File.write(not_a_directory, '')
+      err = StringIO.new
+      cli = Tamoz::Agent::CLI.new(out: StringIO.new, err:, input: StringIO.new, env: {})
+
+      recorder = cli.send(:observability_recorder, Struct.new(:path).new(not_a_directory))
+
+      assert_same Tamoz::Observability::Recorder::Null::INSTANCE, recorder
+      assert_match(/\Atamoz: observability disabled: \S/, err.string)
+    end
+  end
+
   private
 
   def write_journal(directory)
