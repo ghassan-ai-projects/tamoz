@@ -72,11 +72,11 @@ Scripted or fixture providers in these tests prove plumbing only.
 
 | # | Gate | Status |
 |---|---|---|
-| D1 | `bundle exec rake ci` on the merged branch: no red that was green at the baseline | PASS with a named reason: every test passes. The gate still exits red on test files over their time limit, on unchanged main too (machine load 40 to 100). See the loop log |
-| D2 | `rake ci_full` under `LANG=C` and under `en_US.UTF-8`: no red that was green at the baseline | PASS: UTF-8 3,588 runs, 0 failures, 0 errors. `LANG=C` 18 errors, the same 18 on unchanged main. One slow-lane test is red on both |
+| D1 | `bundle exec rake ci` on the merged branch: no red that was green at the baseline | PASS: `rake ci` exit 0 on a quiet machine, 389 test files all passed, 45.6 s. The pull request pipeline passed too |
+| D2 | `rake ci_full` under `LANG=C` and under `en_US.UTF-8`: no red that was green at the baseline | PASS: UTF-8 3,588 runs, 0 failures, 0 errors. `LANG=C` 18 errors, the same 18 on unchanged main. Slow lane, each of 45 files run by name: 44 green, one red in both locales and on unchanged main |
 | D3 | `bundle exec rubocop` on changed files: no new offense | PASS: 1,469 files inspected, no offenses |
 | D4 | Architecture map: `diff_snapshot` shows no new cycle or unintended coupling | PASS: `rake quality:architecture` exit 0 with the baseline pinned at `f9e67b6c`; no new cycle or layer finding |
-| D5 | One live conveyor story (`s1-a`, row 1) passes after the merge, as it did before (real model: this is the only row that is behavior evidence) | BLOCKED: the provider refuses the stored key (401), before and after. Plumbing only: the same three episodes reach the model call on unchanged main and on the merged branch |
+| D5 | One live conveyor story (`s1-a`, row 1) passes after the merge, as it did before (real model: this is the only row that is behavior evidence) | OPEN: not yet run with the real model. The two runs so far used a key my script had damaged, so they prove plumbing only. See the loop log |
 
 ## E. Simplicity and standards
 
@@ -121,8 +121,9 @@ All gate runs were made in clean detached copies: unchanged main (`f9e67b6c`) an
 **Baseline, unchanged main**
 - `rake ci` (UTF-8): every test passes; exit 1 only for two test files over their 6.5 s limit at load 37.
 - Live conveyor story (`s1-a`, row 1): the simulator, the stream service and the Tamoz worker ran and exchanged three
-  episodes; each ended at the model call with `http_failure 401`. One direct request to the provider confirmed it: the
-  stored `ZAI_API_KEY` is refused on both endpoints. No real-model baseline exists.
+  episodes; each ended at the model call with `http_failure 401`. **The 401 was my fault, not the key's:** the script
+  that read `ZAI_API_KEY` from `.env` removed characters from it. Read correctly, the key works on the coding-plan
+  endpoint (HTTP 200). So this run is plumbing only, and no real-model baseline exists yet.
 
 **Iteration 1, merged branch**
 - `rake ci`: two failing tests. `test_every_canonicality_comparison_site_is_accounted_for` failed because the receipt
@@ -139,9 +140,23 @@ All gate runs were made in clean detached copies: unchanged main (`f9e67b6c`) an
   files after it were run by name in both locales: all pass, the four stream worker files included.
 - `rake stream:proto:check`: exit 0. `rake quality:architecture`: exit 0.
 - `bundle exec rubocop`: no offenses.
-- Live conveyor story (`s1-a`, row 1) on the merged branch: same as the baseline. The simulator, the stream service
-  and the worker exchanged three episodes, each ended at the model call with `http_failure 401`, zero model calls,
-  story verdict "ties doing nothing". This shows the plumbing is unchanged. It is not evidence that the agent reasons.
+- Live conveyor story (`s1-a`, row 1) on the merged branch: same as the baseline, with the same damaged key. Three
+  episodes, each ended at the model call with `http_failure 401`, zero model calls. Plumbing only.
 
-**Iteration 3:** nothing changed. Rows A2, A3 and A4 stay OPEN by decision (owner items), and D5 stays BLOCKED until
-the provider key works; rerun `s1-a` then.
+**Iteration 3:** nothing changed in the code. Rows A2, A3 and A4 stay OPEN by decision (owner items).
+
+**Iteration 4, pushed branch (`113c009c`), machine quiet (load 7 to 12)**
+- `rake ci`: exit 0. 389 test files across 9 workers, all passed, no file over its time limit, 45.6 s. The
+  architecture check needs a baseline pinned in the copy it runs in; pinned at `f9e67b6c`.
+- Pull request pipeline (GitHub, job `test`): passed in 1 m 46 s.
+- `rake test`, UTF-8: 3,588 runs, 35,033 assertions, 0 failures, 0 errors, 4 skips.
+- `rake test`, `LANG=C`: 18 errors (6 `TalkChecksTest`, 9 `TalkEvalControlsTest`, 2 `TalkFixturesTest`, 1
+  `RulePromotionAuthorityTest`). The same four files give the same 18 errors on unchanged main. The 19th error of
+  iteration 2 did not come back.
+- Slow lane, all 45 files run one by one in both locales: 44 green, 549 runs. The one red file is
+  `test/dependency_isolation_test.rb` (`test_harness_loads_context_engine_and_core_only`), red in both locales on
+  unchanged main too.
+- Real executable: `--help` after each of the six task verbs exits 0 with the help text; `ask fix it --json`,
+  `ask fix it --model=x` and `ask what does ruby --version print` exit 64 with the hint.
+- Live conveyor story with the real model: not run yet. One tiny direct request showed the key works. The run waits
+  for another session that is using the same model.
