@@ -29,14 +29,15 @@ module Tamoz
       end
 
       def build_request(tool:, argv:, targets:, effect_class:, session_id:, workspace_root: nil)
-        policy = policy_for(session_id)
+        root = TargetPath.canonical(workspace_root || @workspace_root, Dir.pwd)
         Request.new(
           tool: tool.to_sym,
-          verb: policy.verb_for(tool.to_sym, effect_class),
+          verb: policy_for(session_id).verb_for(tool.to_sym, effect_class),
           argv: Array(argv).map(&:to_s),
-          targets: Array(targets).map { |target| TargetPath.canonical(target, workspace_root || @workspace_root) },
+          targets: Array(targets).map { |target| TargetPath.canonical(target, root) },
           effect_class: effect_class.to_sym,
-          session_id: session_id.to_s
+          session_id: session_id.to_s,
+          workspace_root: root
         )
       end
 

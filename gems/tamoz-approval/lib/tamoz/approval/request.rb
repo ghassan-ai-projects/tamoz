@@ -8,7 +8,8 @@ module Tamoz
       :argv,
       :targets,
       :effect_class,
-      :session_id
+      :session_id,
+      :workspace_root
     )
   end
 end

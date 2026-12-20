@@ -213,7 +213,8 @@ module Tamoz
             argv: simulation[:request].fetch(:argv, []),
             targets: simulation[:request].fetch(:targets, []),
             effect_class: :bounded,
-            session_id: 'simulation'
+            session_id: 'simulation',
+            workspace_root: nil
           )
           decision = @simulator.evaluate(request)
           next if decision.verdict == simulation[:expect]

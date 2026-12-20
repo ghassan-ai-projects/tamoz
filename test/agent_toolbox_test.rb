@@ -279,6 +279,25 @@ class AgentToolboxTest < Minitest::Test
     end
   end
 
+  def test_a_check_that_leaves_a_background_process_behind_returns_by_its_timeout
+    Dir.mktmpdir("tamoz-toolbox") do |root|
+      toolbox = Tamoz::Agent::Toolbox.new(
+        root:,
+        allow_changes: true,
+        checks: {"leaky" => ["/bin/sh", "-c", "sleep 8 & echo done"]},
+        check_timeout: 1
+      )
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+      result = toolbox.execute("run_check", "name" => "leaky")
+
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+      assert_equal "exit_0", result.outcome
+      assert_equal "done\n", result.stdout
+      assert_operator elapsed, :<, 3.0
+    end
+  end
+
   def test_run_check_strips_credential_environment_but_keeps_the_rest
     Dir.mktmpdir("tamoz-toolbox") do |root|
       probe = 'puts [ENV.key?("TAMOZ_TEST_API_KEY"), ENV.key?("PATH")].inspect'
@@ -491,18 +510,17 @@ class AgentToolboxTest < Minitest::Test
     end
   end
 
-  def test_search_text_rejects_invalid_utf8_target_with_path_qualified_message
+  def test_search_text_skips_a_non_utf8_file_in_a_folder_and_refuses_it_as_the_target
     Dir.mktmpdir("tamoz-toolbox") do |root|
-      File.binwrite(File.join(root, "bad.txt"), "\xC3\x28")
+      File.binwrite(File.join(root, "bad.png"), "\x89PNG\xFF\xFE")
       File.write(File.join(root, "good.txt"), "hello world", encoding: Encoding::UTF_8)
       toolbox = Tamoz::Agent::Toolbox.new(root:)
 
+      assert_equal "good.txt:1:hello world", toolbox.execute("search_text", "query" => "hello", "path" => ".")
       error = assert_raises(Tamoz::Agent::ToolError) do
-        toolbox.execute("search_text", "query" => "hello", "path" => ".")
+        toolbox.execute("search_text", "query" => "PNG", "path" => "bad.png")
       end
-      assert_equal "bad.txt: file is not valid UTF-8 text", error.message
-      assert_equal "\xC3\x28".b, File.binread(File.join(root, "bad.txt"))
-      assert_equal "hello world", File.read(File.join(root, "good.txt"), encoding: Encoding::UTF_8)
+      assert_equal "bad.png: file is not valid UTF-8 text", error.message
     end
   end
 
@@ -561,7 +579,7 @@ class AgentToolboxTest < Minitest::Test
   def test_compound_patch_applies_two_identical_before_strings_with_different_after
     Dir.mktmpdir("tamoz-toolbox") do |root|
       path = File.join(root, "values.rb")
-      original = "VALUE = 1\nVALUE = 1\nVALUE = 1\n"
+      original = "VALUE = 1\nVALUE = 1\nOTHER = 1\n"
       File.write(path, original, encoding: Encoding::UTF_8)
       toolbox = Tamoz::Agent::Toolbox.new(root:, allow_changes: true)
       arguments = {
@@ -572,7 +590,7 @@ class AgentToolboxTest < Minitest::Test
           {"before" => "VALUE = 1", "after" => "VALUE = 3"}
         ]
       }
-      expected = "VALUE = 2\nVALUE = 3\nVALUE = 1\n"
+      expected = "VALUE = 2\nVALUE = 3\nOTHER = 1\n"
 
       preview = toolbox.preview("apply_patch", arguments)
       [
@@ -583,6 +601,26 @@ class AgentToolboxTest < Minitest::Test
       receipt = toolbox.execute("apply_patch", arguments)
       assert_equal expected, File.read(path, encoding: Encoding::UTF_8)
       assert_includes receipt, "replacements: 2"
+    end
+  end
+
+  def test_compound_patch_rejects_a_before_text_found_more_times_than_requested
+    Dir.mktmpdir("tamoz-toolbox") do |root|
+      path = File.join(root, "repeated.rb")
+      original = "x = 1\ny = 2\nx = 1\n"
+      File.write(path, original, encoding: Encoding::UTF_8)
+      toolbox = Tamoz::Agent::Toolbox.new(root:, allow_changes: true)
+      arguments = {
+        "path" => "repeated.rb",
+        "expected_sha256" => Digest::SHA256.hexdigest(original),
+        "replacements" => [{"before" => "x = 1", "after" => "x = 9"}]
+      }
+
+      error = assert_raises(Tamoz::Agent::ToolError) do
+        toolbox.execute("apply_patch", arguments)
+      end
+      assert_equal "patch text is ambiguous: found 2 occurrences", error.message
+      assert_equal original.b, File.binread(path)
     end
   end
 
@@ -735,13 +773,13 @@ class AgentToolboxTest < Minitest::Test
     Dir.mktmpdir("tamoz-toolbox") do |root|
       path = File.join(root, "big.txt")
       limit = Tamoz::Agent::Toolbox::MAX_FILE_BYTES
-      original = "x" * (limit - 10)
+      original = "y#{"x" * (limit - 11)}"
       File.write(path, original, encoding: Encoding::UTF_8)
       toolbox = Tamoz::Agent::Toolbox.new(root:, allow_changes: true)
       arguments = {
         "path" => "big.txt",
         "expected_sha256" => Digest::SHA256.hexdigest(original),
-        "replacements" => [{"before" => "x", "after" => "x" * 20}]
+        "replacements" => [{"before" => "y", "after" => "y" * 20}]
       }
 
       error = assert_raises(Tamoz::Agent::ToolError) do
@@ -865,13 +903,13 @@ class AgentToolboxTest < Minitest::Test
     Dir.mktmpdir("tamoz-toolbox") do |root|
       path = File.join(root, "full.txt")
       limit = Tamoz::Agent::Toolbox::MAX_FILE_BYTES
-      original = "x" * (limit - 1)
+      original = "y#{"x" * (limit - 2)}"
       File.write(path, original, encoding: Encoding::UTF_8)
       toolbox = Tamoz::Agent::Toolbox.new(root:, allow_changes: true)
       arguments = {
         "path" => "full.txt",
         "expected_sha256" => Digest::SHA256.hexdigest(original),
-        "replacements" => [{"before" => "x", "after" => "xx"}]
+        "replacements" => [{"before" => "y", "after" => "yy"}]
       }
 
       toolbox.execute("apply_patch", arguments)

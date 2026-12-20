@@ -12,7 +12,8 @@ class ApprovalValuesTest < Minitest::Test
       argv: ['README.md'],
       targets: ['/workspace/README.md'],
       effect_class: :read_only,
-      session_id: 'session-1'
+      session_id: 'session-1',
+      workspace_root: '/workspace'
     )
 
     assert_predicate request, :frozen?
@@ -22,6 +23,7 @@ class ApprovalValuesTest < Minitest::Test
     assert_equal ['/workspace/README.md'], request.targets
     assert_equal :read_only, request.effect_class
     assert_equal 'session-1', request.session_id
+    assert_equal '/workspace', request.workspace_root
   end
 
   def test_decision_fields_are_frozen

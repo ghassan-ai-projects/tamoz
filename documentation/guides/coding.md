@@ -81,9 +81,10 @@ data in `gems/tamoz-approval/policy/`. The interactive CLI runs with the
 `review` approval profile, which behaves like this:
 
 - **Reads** never ask.
-- **The first file write** asks, and offers to remember the grant for the
-  session. A remembered grant lasts for the current CLI process only. A new
-  `code` or `resume` command asks again.
+- **The first file write in each top-level folder of the workspace** asks, and
+  offers to remember the grant for the session. A file directly in the workspace
+  root counts as its own folder. A remembered grant lasts for the current CLI
+  process only. A new `code` or `resume` command asks again.
 - **Every `run_check`** asks, and offers no session grant.
 
 For a throwaway workspace, `yes y | tamoz ... code "..."` answers every prompt.

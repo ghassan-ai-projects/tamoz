@@ -45,6 +45,45 @@ class ApprovalEngineTest < Minitest::Test
     end
   end
 
+  def test_relative_target_resolves_against_the_workspace_not_the_process_folder
+    eng = build_engine
+    Dir.mktmpdir do |workspace|
+      File.write(File.join(workspace, '.env'), 'x')
+      File.symlink('.env', File.join(workspace, 'link.txt'))
+      Dir.mktmpdir do |elsewhere|
+        File.write(File.join(elsewhere, 'only-here.txt'), 'x')
+        Dir.chdir(elsewhere) do
+          link = eng.build_request(tool: 'read_file', argv: [], targets: ['link.txt'], effect_class: :bounded,
+                                   session_id: 's1', workspace_root: workspace)
+          assert_equal :deny, eng.decide(link).verdict
+
+          absent = eng.build_request(tool: 'read_file', argv: [], targets: ['only-here.txt'], effect_class: :bounded,
+                                     session_id: 's1', workspace_root: workspace)
+          assert_equal [File.join(File.realpath(workspace), 'only-here.txt')], absent.targets
+        end
+      end
+    end
+  end
+
+  def test_a_target_names_the_same_file_for_the_deny_rule_as_for_the_toolbox
+    eng = build_engine
+    Dir.mktmpdir do |workspace|
+      File.write(File.join(workspace, '.env'), 'FAKE=1')
+      File.symlink('.env', File.join(workspace, 'link.txt'))
+      Dir.mkdir(File.join(workspace, 'x:'))
+      File.symlink('../.env', File.join(workspace, 'x:', 'link.txt'))
+      toolbox = Tamoz::Tools::Toolbox.new(root: workspace)
+
+      ['~/../link.txt', 'x://../link.txt', 'x://link.txt'].each do |spelling|
+        request = eng.build_request(tool: 'read_file', argv: [], targets: [spelling], effect_class: :bounded,
+                                    session_id: 's1', workspace_root: workspace)
+
+        assert_includes toolbox.execute('read_file', 'path' => spelling), 'FAKE=1', spelling
+        assert_equal :deny, eng.decide(request).verdict, spelling
+      end
+    end
+  end
+
   def test_dangling_symlink_canonicalizes_without_crashing
     eng = build_engine
     Dir.mktmpdir do |dir|
@@ -446,5 +485,25 @@ class ApprovalEngineTest < Minitest::Test
     assert_equal 'engine.grant_hit', next_decision.rule_id
 
     assert_equal 1, eng.grant_store.size
+  end
+
+  def test_workspace_write_session_grant_covers_one_top_level_folder_of_the_workspace
+    eng = build_engine(profile: 'review')
+    eng.bind_session('s1')
+    Dir.mktmpdir do |workspace|
+      %w[docs src].each { |folder| Dir.mkdir(File.join(workspace, folder)) }
+      %w[docs/a.md src/b.rb Gemfile].each { |path| File.write(File.join(workspace, path), 'x') }
+      write = lambda do |path|
+        eng.decide(eng.build_request(tool: 'apply_patch', argv: [path, 'x', 'y'], targets: [path],
+                                     effect_class: :bounded, session_id: 's1', workspace_root: workspace))
+      end
+      first = write.call('docs/a.md')
+      eng.resolve(decision_id: first.id, answer: :approve, scope: :session)
+
+      assert_equal :ask, write.call('src/b.rb').verdict
+      assert_equal :ask, write.call('Gemfile').verdict
+      assert_equal 'engine.grant_hit', write.call('docs/deep/b.md').rule_id
+      assert_equal({ verb: 'write', target_root: ['docs'] }, first.grant_offer.key)
+    end
   end
 end
