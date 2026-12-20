@@ -64,17 +64,28 @@ Evals
   on unchanged main too.
 - `script/benchmark_run` and `script/benchmark_openclaw_run` do not catch the new `KeyError`; they stop with a stack
   trace that names the cell.
-- `agenteval/DESIGN.md:62` says "three gates"; there are six.
 
 Tool servers
 - Structured content with colliding keys is now dropped and marked "truncated". It fails closed and is rare.
 - The structured part of a tool result keeps its own budget, equal to the text budget.
 
-Docs
-- `documentation/overview/compatibility.md` is a fourth gem map, with about 13 wrong rows, and lines 11 and 14 are
-  wrong about the pipeline's Ruby versions and locales.
-- `docs/QUALITY_PROGRAM_STATE.md:156` and `.agent/rules/testing.md:124` still describe the gates wrongly.
-- `install.md` claims a Ruby range nothing tests. `CONTRIBUTING.md` lists reek and coverage as "must pass".
+Docs (a second pass on 2026-12-20 corrected the compatibility page, the four gem maps, the gate descriptions, the
+Ruby range claim, the contributor guide and the agenteval gate list; what is left:)
+- `documentation/overview/compatibility.md:14` lists `LC_ALL=C` as a supported locale. Measured: 18 tests error under
+  `LANG=C` (talk eval tests and one authority test), on unchanged main too. Either fix those tests or change the claim
+  (**owner**).
+- The same page's opening says every row is "checked by CI and by the release audit". No check was found for that.
+- `documentation/governance/quality.md` says both locales give identical assertion totals. They do not today (35,033
+  against 34,884), and no task enforces it.
+- Dated plans still show the old behaviour and were left as history: an option after the verb in
+  `docs/one-setup-2026-10-09/QUALITY_BAR.md:17`, `docs/active-investigation/PLAN.md:234`,
+  `docs/active-investigation/QUALITY_BAR.md:55`, `docs/observability-self-diagnosis-2026-10-04/PLAN.md:80` and
+  `docs/coding-harness/PLAN.md:221`; the old 8,192-byte message limit in
+  `docs/openclaw-chat-study/03-tamoz-current-state.md:288`; a folder search that raises on a non-text file in
+  `docs/GAUNTLET_PROGRESS.md:406`.
+- `.agent/rules/testing.md:34` names `script/generate_legacy_session_fixture`, which no longer exists.
+- No doc describes these changed behaviours at all: the schedule limit, the approval path and grant rules, the file
+  tool faults, the model transport error, the effect journal checks, the tool server limits.
 
 ## 4. Red on unchanged main, not from this work
 
