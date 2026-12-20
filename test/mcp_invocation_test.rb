@@ -198,15 +198,16 @@ class McpInvocationTest < Minitest::Test
   end
 
   def test_many_small_text_blocks_cannot_push_the_text_past_the_output_budget
-    _config, snapshot, supervisor = setup_environment(budgets: Budgets.new(max_output_bytes: 512))
+    _config, snapshot, supervisor = setup_environment(budgets: Budgets.new(max_output_bytes: 514))
     descriptor = descriptor_for(snapshot, "echo_constant", effect_class: :read_only)
-    blocks = Array.new(200) { { "type" => "text", "text" => "a" } }
+    blocks = Array.new(200) { { "type" => "text", "text" => "\u00e9" } }
     fake = FakeMrtrClient.new(responses: [{ "result" => { "content" => blocks } }])
 
     outcome = Invocation.call(descriptor, { "value" => "x" }, snapshot: snapshot, supervisor: supervisor,
                               client_factory: ->(_sup) { fake })
 
-    assert_operator outcome.observation.text.bytesize, :<=, 512
+    assert_operator outcome.observation.text.bytesize, :<=, 514
+    assert outcome.observation.text.start_with?("remote content from server test-server: \u00e9")
     assert outcome.observation.truncated
     assert_predicate outcome.observation.text, :valid_encoding?
   ensure
@@ -289,7 +290,8 @@ class McpInvocationTest < Minitest::Test
 
     assert error.repairable?
     assert_match(/collide/, error.message)
-    assert_equal({ "\u00e9" => 1 }, Invocation.validate_arguments(open_tool, { "\u00e9" => 1 }))
+    distinct = { "\u00e9" => 1, "e" => 2 }
+    assert_equal distinct, Invocation.validate_arguments(open_tool, distinct)
   end
 
   # --- pinned digest gate: stops before ANY I/O -------------------------------
