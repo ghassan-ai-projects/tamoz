@@ -276,6 +276,22 @@ class McpInvocationTest < Minitest::Test
     supervisor&.close
   end
 
+  def test_argument_keys_that_collide_after_unicode_normalization_are_a_repairable_argument_error
+    open_tool = Descriptor.new(
+      id: "mcp:test-server/open", name: "open", source_id: "test-server",
+      definition_digest: "sha256:#{"0" * 64}", input_schema: { "type" => "object" },
+      output_schema: nil, effect_class: :unknown_effects, protocol_profile: nil
+    )
+
+    error = assert_raises(Tamoz::Mcp::ToolArgumentError) do
+      Invocation.validate_arguments(open_tool, { "\u00e9" => 1, "e\u0301" => 2 })
+    end
+
+    assert error.repairable?
+    assert_match(/collide/, error.message)
+    assert_equal({ "\u00e9" => 1 }, Invocation.validate_arguments(open_tool, { "\u00e9" => 1 }))
+  end
+
   # --- pinned digest gate: stops before ANY I/O -------------------------------
 
   def test_definition_digest_mismatch_stops_before_any_io

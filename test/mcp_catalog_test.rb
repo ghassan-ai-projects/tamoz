@@ -104,6 +104,22 @@ class McpCatalogTest < Minitest::Test
     assert_raises(Errno::ESRCH) { Process.kill(0, -supervisor_pid.pid) }
   end
 
+  def test_a_tool_schema_whose_keys_collide_after_unicode_normalization_is_refused
+    config = build_config
+    schema = { "type" => "object",
+               "properties" => { "\u00e9" => { "type" => "string" }, "e\u0301" => { "type" => "integer" } } }
+    tool = Struct.new(:name, :description, :input_schema, :annotations).new("collide", "two keys", schema, nil)
+    client = Struct.new(:tools, :version) do
+      def connect(**) = { "protocolVersion" => version }
+    end.new([tool], config.protocol_range.last)
+
+    error = assert_raises(Tamoz::Mcp::ValidationError) do
+      Catalog.compile(config, client_factory: ->(_supervisor) { client })
+    end
+
+    assert_match(/collide/, error.message)
+  end
+
   # --- protocol negotiation ---------------------------------------------------
 
   def test_protocol_outside_configured_range_fails_closed

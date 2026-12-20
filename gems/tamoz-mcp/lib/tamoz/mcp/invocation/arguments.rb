@@ -22,6 +22,7 @@ module Tamoz
                   "the arguments for #{descriptor.id} must be a JSON object"
           end
           assert_depth!(descriptor, arguments, 0)
+          assert_canonical!(descriptor, arguments)
 
           begin
             MCP::Tool::InputSchema.new(strict_schema(descriptor.input_schema || {})).validate_arguments(arguments)
@@ -45,6 +46,12 @@ module Tamoz
           ToolArgumentError.new(
             "the arguments for #{descriptor.id} are malformed or too deeply nested"
           )
+        end
+
+        def assert_canonical!(descriptor, arguments)
+          CanonicalJSON.normalize(arguments)
+        rescue ValidationError => e
+          raise ToolArgumentError, "the arguments for #{descriptor.id} are invalid: #{e.message}"
         end
 
         def assert_depth!(descriptor, value, depth)
