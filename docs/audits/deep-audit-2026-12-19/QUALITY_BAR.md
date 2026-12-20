@@ -29,7 +29,7 @@ policy, 2026-12-20) with no open critical or high finding, and the last loop ite
 - Eval statistics redesign (report 06, findings 2 and 3), plan sprawl, comment cleanup, large-file splits.
 - Rare cases. Where a fix has an unusual corner, the corner is noted here, not built.
 
-**Owner decisions needed:** none for this batch.
+**Owner decisions needed:** ten, listed in [FUTURE_PLAN.md](FUTURE_PLAN.md) section 1. None blocks what was merged.
 
 ## 1. Seam
 
@@ -44,13 +44,13 @@ policy, 2026-12-20) with no open critical or high finding, and the last loop ite
 
 | # | Property | Check | Status |
 |---|---|---|---|
-| A1 | A writer for one thread cannot reconcile another thread's effect (report 01, finding 2) | test in the SQLite effect journal tests; mutation: drop the scope check | OPEN |
-| A2 | A reconciled "completed" effect replays with its recorded result or stops; it never replays as success with an empty value (01 #1) | SQLite effect journal test | OPEN |
-| A3 | A repeat-safe effect is not granted more than the decided number of attempts on the SQLite path (01 #6) | SQLite effect journal test | OPEN |
-| A4 | The credential-file deny rule also holds for search and glob (04 #1) | approval or toolbox test with a `.env` in a temp workspace | OPEN |
-| A5 | The approval path check resolves against the workspace, so a symlink or another letter case is still denied when the process folder differs (04 #2) | approval test run from another folder | OPEN |
-| A6 | One session write approval does not cover every file in the workspace (04 #4) | approval test | OPEN |
-| A7 | Verdicts still come only from the policy YAML; no verdict is hardcoded by these fixes | review | OPEN |
+| A1 | A writer for one thread cannot reconcile another thread's effect (report 01, finding 2) | test in the SQLite effect journal tests; mutation: drop the scope check | PASS: `test_reconciliation_refuses_a_foreign_writer_row_scope_but_not_a_lost_lease`; dropping either half of the check turns it red |
+| A2 | A reconciled "completed" effect replays with its recorded result or stops; it never replays as success with an empty value (01 #1) | SQLite effect journal test | OPEN: not built, needs a kernel change ([FUTURE_PLAN.md](FUTURE_PLAN.md) 1.3) |
+| A3 | A repeat-safe effect is not granted more than the decided number of attempts on the SQLite path (01 #6) | SQLite effect journal test | OPEN: not built, needs a shared constant in the core gem (FUTURE_PLAN 1.4) |
+| A4 | The credential-file deny rule also holds for search and glob (04 #1) | approval or toolbox test with a `.env` in a temp workspace | OPEN: not built, needs a cross-gem toolbox option (FUTURE_PLAN 1.2) |
+| A5 | The approval path check resolves against the workspace, so a symlink or another letter case is still denied when the process folder differs (04 #2) | approval test run from another folder | PASS: `test_a_target_names_the_same_file_for_the_deny_rule_as_for_the_toolbox`; about 70 spellings probed, none moved from deny or ask to allow |
+| A6 | One session write approval does not cover every file in the workspace (04 #4) | approval test | PASS: a session write grant covers one top-level folder (`test/approval_grant_key_test.rb`) |
+| A7 | Verdicts still come only from the policy YAML; no verdict is hardcoded by these fixes | review | PASS: no file under `gems/tamoz-approval/policy/` changed; reviewers found no verdict in Ruby |
 
 ## B. Function — one row per package
 
@@ -58,41 +58,41 @@ Scripted or fixture providers in these tests prove plumbing only.
 
 | # | Package (worktree branch) | Findings | Check | Status |
 |---|---|---|---|---|
-| B1 | Scheduler and channels (`audit-fix/p1`) | 05 #1 schedule stops after 50 runs; 05 #2 one oversize message blocks the batch; 05 #3 network errors are temporary; 05 #4 a refused reply is recorded as failed | new tests, each seen red first | OPEN |
-| B2 | Graph and thread pool (`audit-fix/p2`) | 03 #2 stuck count; 03 #3 non-standard error; 03 #1 paused child in a fan-out; 03 #12 unmergeable step; 03 #5 join rescue | new tests, each seen red first | OPEN |
-| B3 | Approval and file tools (`audit-fix/p3`) | 04 #1, #2, #4; 15 #1 non-text file breaks search; 15 #2 check time limit; 15 #3 list patch ambiguity; 15 #4 long line loop | new tests, each seen red first | OPEN |
-| B4 | Session and command line (`audit-fix/p4`) | 08 #1 read-back is saved again; 08 #2 options after the verb and `ask --help`; 08 #11 `memory show` with no id; 08 #8 and #9 silent failures say something | new tests, each seen red first | OPEN |
-| B5 | Model path (`audit-fix/p5`) | 16 #1 work loop retries; 16 #2 a refused connection is not "unknown"; 16 #3 retryable statuses | new tests, each seen red first; the episode path's bytes on the wire do not change | OPEN |
-| B6 | Evals (`audit-fix/p6`) | 06 #1 zero treated as true; 06 #13 "PASS" with no task run; 06 #8 missing number turned into zero; 06 #12 fired safety gate ignored | new tests, each seen red first | OPEN |
-| B7 | Effect journal (`audit-fix/p7`) | 01 #1, #2, #3, #6; 01 #7 model-call count not capped at the oldest 10,000 rows | rows A1 to A3 plus new tests | OPEN |
-| B8 | Packaging, docs, pipeline (`audit-fix/p8`) | 10 A1 undeclared gem dependency; 09 #1 wrong pipeline description in `AGENTS.md` and the contributor guide; 09 #4 retired model in the quickstart; 07 #2 docs-only skip narrowed; command-line reference and help list the missing verbs | packaging and documentation tests | OPEN |
-| B9 | Tool servers (`audit-fix/p9`) | 12 #1 a crashed server is started again for the next call; 12 #2 output size limit; 12 #5 dead server is not an "argument error"; 10 A3 colliding keys are refused | new tests, each seen red first | OPEN |
+| B1 | Scheduler and channels (`audit-fix/p1`) | 05 #1 schedule stops after 50 runs; 05 #2 one oversize message blocks the batch; 05 #3 network errors are temporary; 05 #4 a refused reply is recorded as failed | new tests, each seen red first | PASS for 05 #1, #2, #3. 05 #4 not built (FUTURE_PLAN 1.5) |
+| B2 | Graph and thread pool (`audit-fix/p2`) | 03 #2 stuck count; 03 #3 non-standard error; 03 #1 paused child in a fan-out; 03 #12 unmergeable step; 03 #5 join rescue | new tests, each seen red first | PASS for 03 #2 and #1. 03 #3 dropped, 03 #12 held, 03 #5 found weaker and left (FUTURE_PLAN 1.7, 2, 3) |
+| B3 | Approval and file tools (`audit-fix/p3`) | 04 #1, #2, #4; 15 #1 non-text file breaks search; 15 #2 check time limit; 15 #3 list patch ambiguity; 15 #4 long line loop | new tests, each seen red first | PASS for 04 #2, #4 and 15 #1 to #4. 04 #1 not built (row A4) |
+| B4 | Session and command line (`audit-fix/p4`) | 08 #1 read-back is saved again; 08 #2 options after the verb and `ask --help`; 08 #11 `memory show` with no id; 08 #8 and #9 silent failures say something | new tests, each seen red first | PASS: all five, plus help after every task verb and corrected docs |
+| B5 | Model path (`audit-fix/p5`) | 16 #1 work loop retries; 16 #2 a refused connection is not "unknown"; 16 #3 retryable statuses | new tests, each seen red first; the episode path's bytes on the wire do not change | PASS for 16 #2. 16 #1 held for the owner, 16 #3 dropped (FUTURE_PLAN 1.1, 2) |
+| B6 | Evals (`audit-fix/p6`) | 06 #1 zero treated as true; 06 #13 "PASS" with no task run; 06 #8 missing number turned into zero; 06 #12 fired safety gate ignored | new tests, each seen red first | PASS: all four, plus "every trial timed out" no longer passes |
+| B7 | Effect journal (`audit-fix/p7`) | 01 #1, #2, #3, #6; 01 #7 model-call count not capped at the oldest 10,000 rows | rows A1 to A3 plus new tests | PASS for 01 #2, #3, #7 (#7 partly: FUTURE_PLAN 3). 01 #1 and #6 not built (rows A2, A3) |
+| B8 | Packaging, docs, pipeline (`audit-fix/p8`) | 10 A1 undeclared gem dependency; 09 #1 wrong pipeline description in `AGENTS.md` and the contributor guide; 09 #4 retired model in the quickstart; 07 #2 docs-only skip narrowed; command-line reference and help list the missing verbs | packaging and documentation tests | PASS for 09 #1, 09 #4 and the gem maps. 10 A1 reverted (FUTURE_PLAN 1.6). The docs-only skip (07 #2) was not touched |
+| B9 | Tool servers (`audit-fix/p9`) | 12 #1 a crashed server is started again for the next call; 12 #2 output size limit; 12 #5 dead server is not an "argument error"; 10 A3 colliding keys are refused | new tests, each seen red first | PASS for 12 #2 and 10 A3. 12 #1 and #5 not built: a written plan decides today's behaviour (FUTURE_PLAN 1.8) |
 
 ## D. Gates
 
 | # | Gate | Status |
 |---|---|---|
-| D1 | `bundle exec rake ci` on the merged branch: no red that was green at the baseline | OPEN |
-| D2 | `rake ci_full` under `LANG=C` and under `en_US.UTF-8`: no red that was green at the baseline | OPEN |
-| D3 | `bundle exec rubocop` on changed files: no new offense | OPEN |
-| D4 | Architecture map: `diff_snapshot` shows no new cycle or unintended coupling | OPEN |
-| D5 | One live conveyor story (`s1-a`, row 1) passes after the merge, as it did before (real model: this is the only row that is behavior evidence) | OPEN |
+| D1 | `bundle exec rake ci` on the merged branch: no red that was green at the baseline | PASS with a named reason: every test passes. The gate still exits red on test files over their time limit, on unchanged main too (machine load 40 to 100). See the loop log |
+| D2 | `rake ci_full` under `LANG=C` and under `en_US.UTF-8`: no red that was green at the baseline | PASS: UTF-8 3,588 runs, 0 failures, 0 errors. `LANG=C` 18 errors, the same 18 on unchanged main. One slow-lane test is red on both |
+| D3 | `bundle exec rubocop` on changed files: no new offense | PASS: 1,469 files inspected, no offenses |
+| D4 | Architecture map: `diff_snapshot` shows no new cycle or unintended coupling | PASS: `rake quality:architecture` exit 0 with the baseline pinned at `f9e67b6c`; no new cycle or layer finding |
+| D5 | One live conveyor story (`s1-a`, row 1) passes after the merge, as it did before (real model: this is the only row that is behavior evidence) | BLOCKED: the provider refuses the stored key (401), before and after. Plumbing only: the same three episodes reach the model call on unchanged main and on the merged branch |
 
 ## E. Simplicity and standards
 
 | # | Row | Status |
 |---|---|---|
-| E1 | No new class, mechanism or setting unless a row above cannot pass without it | OPEN |
-| E2 | No comments added except a one-line "why" for a safety rule | OPEN |
-| E3 | No backward-compatibility code, no handling of cases that cannot happen | OPEN |
-| E4 | Tests added to existing test files where one fits | OPEN |
+| E1 | No new class, mechanism or setting unless a row above cannot pass without it | PASS: no new class or setting. One new required field, `workspace_root` on `Approval::Request` (FUTURE_PLAN 1.10); one six-item list, `TASK_HANDLERS` |
+| E2 | No comments added except a one-line "why" for a safety rule | PASS: reviewers found no added comment; one test comment was replaced by a named constant |
+| E3 | No backward-compatibility code, no handling of cases that cannot happen | PASS |
+| E4 | Tests added to existing test files where one fits | PASS: every new test sits in an existing test file |
 
 ## F. Honesty and records
 
 | # | Row | Status |
 |---|---|---|
-| F1 | A finding that turned out wrong or weaker is said so here and in the hand-back, not fixed anyway | OPEN |
-| F3 | A fix that alters a decided rule updates its decision record in the same change, or is dropped | OPEN |
+| F1 | A finding that turned out wrong or weaker is said so here and in the hand-back, not fixed anyway | PASS: weaker or wrong findings are named in FUTURE_PLAN sections 1 to 3 and in rows B1 to B9 |
+| F3 | A fix that alters a decided rule updates its decision record in the same change, or is dropped | PASS: no decided rule was altered. Fixes that would alter one were held or dropped (work loop retry, breaker reset, unmergeable step) |
 
 ## Review log
 
@@ -100,6 +100,48 @@ Three fresh reviewers per package, each with its own lens: (1) is the fix correc
 use; (2) does each new test fail without its fix, and does it test the real seam; (3) owner rules, simplicity and
 scope. One entry per package: findings by severity, what was fixed, what was noted.
 
+No reviewer raised a critical finding on any package. "Round two" means three fresh reviewers on the follow-up commits.
+
+| Package | Verdicts | Fixed after review | Noted, not built |
+|---|---|---|---|
+| Scheduler and channels | merge ×3 | wording in a test, the Telegram README and one header | outage replies marked "unknown"; gateway start not retried |
+| Model path | one high: the first commit goes against the model boundary decision (ADR-048) | only the "refused connection is not unknown" commit was merged; a connection-reset test was added | work loop retry held; server-error retry list dropped |
+| Graph and pool | one high: catching script errors makes the live worker drop them silently | that commit was dropped; a rule line and a design clause were added | two paused children on the single-child path |
+| Packaging and docs | merge after one revert | the gem dependency commit was reverted: it broke the pinned benchmark protocol digest | a fourth stale gem map |
+| Approval and file tools | round one: one high (two spellings got past the credential rule). Round two: merge ×3 | the two spellings; a third rare one (the `://` exemption was removed); single-file search keeps its error; no workspace root means no session grant | search and glob still skip the rule |
+| Session and command line | round one: the option rule refused ordinary task words. Round two: merge ×3 | rule narrowed to the command line's own options; help first after every task verb; three untrue doc lines; clearer refusal text | a task that names one of Tamoz's own options unquoted is refused, by design |
+| Evals | merge ×2, fix first ×1 | "every trial timed out" fails; a passing-side test; one sentence in the study document | a fired-gate run still becomes the next comparison point |
+| Effect journal | merge ×3 | a receipt test that also changes the error | the effect count is still global, and slower on a very large database |
+| Tool servers | merge ×2, fix first ×1 | the limit test now cuts inside a non-ASCII character and checks the text left; two distinct keys are accepted | colliding keys in an input request end the step |
+
 ## Loop log
 
-(baseline results, then one line per iteration)
+All gate runs were made in clean detached copies: unchanged main (`f9e67b6c`) and the merged branch.
+
+**Baseline, unchanged main**
+- `rake ci` (UTF-8): every test passes; exit 1 only for two test files over their 6.5 s limit at load 37.
+- Live conveyor story (`s1-a`, row 1): the simulator, the stream service and the Tamoz worker ran and exchanged three
+  episodes; each ended at the model call with `http_failure 401`. One direct request to the provider confirmed it: the
+  stored `ZAI_API_KEY` is refused on both endpoints. No real-model baseline exists.
+
+**Iteration 1, merged branch**
+- `rake ci`: two failing tests. `test_every_canonicality_comparison_site_is_accounted_for` failed because the receipt
+  fix added two byte comparisons: its map was updated (`c74f47f6`). `test_two_processes_racing_for_one_namespace_have_one_live_fence`
+  failed 2 of 3 times at load near 100, then passed 4 of 4 on both copies; the fixes do not touch lease code.
+- Lint: one long line, fixed by a small-model agent (`254f0059`). An autocorrect of mine had restyled two files in
+  `agenteval/`, which lint excludes; undone (`bbc516dc`).
+
+**Iteration 2, merged branch**
+- `rake test` (UTF-8): 3,588 runs, 35,033 assertions, 0 failures, 0 errors, 4 skips.
+- `rake test` (`LANG=C`): 19 errors. 18 are in the talk eval tests and one authority test, identical on unchanged
+  main. The 19th (`AttachmentTextTest`, a deadline test) passed twice when run alone.
+- `rake test_slow`: stops at `test_harness_loads_context_engine_and_core_only`, red on unchanged main. The eight
+  files after it were run by name in both locales: all pass, the four stream worker files included.
+- `rake stream:proto:check`: exit 0. `rake quality:architecture`: exit 0.
+- `bundle exec rubocop`: no offenses.
+- Live conveyor story (`s1-a`, row 1) on the merged branch: same as the baseline. The simulator, the stream service
+  and the worker exchanged three episodes, each ended at the model call with `http_failure 401`, zero model calls,
+  story verdict "ties doing nothing". This shows the plumbing is unchanged. It is not evidence that the agent reasons.
+
+**Iteration 3:** nothing changed. Rows A2, A3 and A4 stay OPEN by decision (owner items), and D5 stays BLOCKED until
+the provider key works; rerun `s1-a` then.
