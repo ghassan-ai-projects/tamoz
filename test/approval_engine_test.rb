@@ -65,6 +65,23 @@ class ApprovalEngineTest < Minitest::Test
     end
   end
 
+  def test_a_target_names_the_same_file_for_the_deny_rule_as_for_the_toolbox
+    eng = build_engine
+    Dir.mktmpdir do |workspace|
+      File.write(File.join(workspace, '.env'), 'FAKE=1')
+      File.symlink('.env', File.join(workspace, 'link.txt'))
+      toolbox = Tamoz::Tools::Toolbox.new(root: workspace)
+
+      ['~/../link.txt', 'x://../link.txt'].each do |spelling|
+        request = eng.build_request(tool: 'read_file', argv: [], targets: [spelling], effect_class: :bounded,
+                                    session_id: 's1', workspace_root: workspace)
+
+        assert_includes toolbox.execute('read_file', 'path' => spelling), 'FAKE=1', spelling
+        assert_equal :deny, eng.decide(request).verdict, spelling
+      end
+    end
+  end
+
   def test_dangling_symlink_canonicalizes_without_crashing
     eng = build_engine
     Dir.mktmpdir do |dir|
