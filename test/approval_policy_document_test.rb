@@ -283,7 +283,8 @@ class ApprovalPolicyDocumentTest < Minitest::Test
         argv: ['lint'],
         targets: ['/workspace/src'],
         effect_class: :bounded,
-        session_id: 's1'
+        session_id: 's1',
+        workspace_root: '/workspace'
       )
       decision = simulator.evaluate(request)
 

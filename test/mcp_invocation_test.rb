@@ -197,6 +197,23 @@ class McpInvocationTest < Minitest::Test
     supervisor&.close
   end
 
+  def test_many_small_text_blocks_cannot_push_the_text_past_the_output_budget
+    _config, snapshot, supervisor = setup_environment(budgets: Budgets.new(max_output_bytes: 514))
+    descriptor = descriptor_for(snapshot, "echo_constant", effect_class: :read_only)
+    blocks = Array.new(200) { { "type" => "text", "text" => "\u00e9" } }
+    fake = FakeMrtrClient.new(responses: [{ "result" => { "content" => blocks } }])
+
+    outcome = Invocation.call(descriptor, { "value" => "x" }, snapshot: snapshot, supervisor: supervisor,
+                              client_factory: ->(_sup) { fake })
+
+    assert_operator outcome.observation.text.bytesize, :<=, 514
+    assert outcome.observation.text.start_with?("remote content from server test-server: \u00e9")
+    assert outcome.observation.truncated
+    assert_predicate outcome.observation.text, :valid_encoding?
+  ensure
+    supervisor&.close
+  end
+
   # --- argument validation: no I/O on repairable failures ---------------------
 
   def test_unknown_property_is_rejected_with_no_io
@@ -258,6 +275,23 @@ class McpInvocationTest < Minitest::Test
     assert_equal false, supervisor.started?
   ensure
     supervisor&.close
+  end
+
+  def test_argument_keys_that_collide_after_unicode_normalization_are_a_repairable_argument_error
+    open_tool = Descriptor.new(
+      id: "mcp:test-server/open", name: "open", source_id: "test-server",
+      definition_digest: "sha256:#{"0" * 64}", input_schema: { "type" => "object" },
+      output_schema: nil, effect_class: :unknown_effects, protocol_profile: nil
+    )
+
+    error = assert_raises(Tamoz::Mcp::ToolArgumentError) do
+      Invocation.validate_arguments(open_tool, { "\u00e9" => 1, "e\u0301" => 2 })
+    end
+
+    assert error.repairable?
+    assert_match(/collide/, error.message)
+    distinct = { "\u00e9" => 1, "e" => 2 }
+    assert_equal distinct, Invocation.validate_arguments(open_tool, distinct)
   end
 
   # --- pinned digest gate: stops before ANY I/O -------------------------------

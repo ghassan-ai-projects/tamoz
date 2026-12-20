@@ -77,9 +77,9 @@ module Tamoz
           {
             'isolation' => isolation,
             'context_inclusion' =>
-              pass_if(conversations.all? { |conversation| context_inclusion(facts, conversation) }),
+              pass_if(conversations.all? { |conversation| context_inclusion(facts, conversation) == PASS }),
             'reference_stability' =>
-              pass_if(conversations.all? { |conversation| reference_stability(facts, conversation) }),
+              pass_if(conversations.all? { |conversation| reference_stability(facts, conversation) == PASS }),
             'parity' => parity.fetch('score')
           }
         end

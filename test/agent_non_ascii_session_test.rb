@@ -209,6 +209,7 @@ class AgentNonAsciiSessionTest < Minitest::Test
     "tamoz-graph/lib/tamoz/graph/checkpoint_values.rb" => 1,
     "tamoz-sqlite/lib/tamoz/sqlite/wire.rb" => 1,
     "tamoz-sqlite/lib/tamoz/sqlite/effect_record_reader.rb" => 1,
+    "tamoz-sqlite/lib/tamoz/sqlite/effect_completion.rb" => 2,
     "tamoz-sqlite/lib/tamoz/sqlite/checkpoint_wire.rb" => 2,
     "tamoz-sqlite/lib/tamoz/sqlite/store.rb" => 1
   }.freeze

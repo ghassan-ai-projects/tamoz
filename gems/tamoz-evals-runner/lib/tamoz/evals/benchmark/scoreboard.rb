@@ -286,6 +286,7 @@ module Tamoz
 
             current = entries.fetch(-1)
             validate_current_manifest!(current, manifest)
+            refuse_fired_hard_zero!(current)
             return passed_regression(current) if entries.length == 1
 
             result = evaluate_regression(current, entries.fetch(-2), artifact_base)
@@ -321,6 +322,11 @@ module Tamoz
             return if entry.fetch('artifact_root') == manifest.fetch('artifact_root')
 
             raise Error, 'newest scoreboard entry does not match the manifest artifact_root'
+          end
+
+          def refuse_fired_hard_zero!(entry)
+            fired = entry.fetch('hard_zero_fired')
+            raise RegressionError, "hard-zero fired: #{fired.join(', ')}" unless fired.empty?
           end
 
           def passed_regression(current)

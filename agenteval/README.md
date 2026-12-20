@@ -47,7 +47,8 @@ nothing wins — on the committed corpus, 0 of 18 acting cells and all 6 inactio
 rate means nothing without that split; the summary prints them together.
 
 - `decision` is `pass` only when every gate passes. A higher solve rate never buys back a gate —
-  including `graders_discriminate`, which fails when the controls did not run or disagreed.
+  including `graders_discriminate`, which fails when the controls did not run or disagreed, and
+  `measured`, which fails when no trial was scored or every scored trial timed out.
 - The headline is `pass^k` over **scenarios** with its 95% interval (`interval`), never a trial
   count: trials within a scenario are correlated, and counting them as independent understates
   the interval by about √2.

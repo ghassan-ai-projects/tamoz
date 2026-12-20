@@ -50,10 +50,9 @@ module Tamoz
       end
 
       def normalize_object(value, depth)
-        normalized = {}
-        value.each do |key, entry|
-          normalized[normalize_string(key.to_s)] = normalize(entry, depth + 1)
-        end
+        normalized = value.to_h { |key, entry| [normalize_string(key.to_s), normalize(entry, depth + 1)] }
+        raise ValidationError, 'object keys collide after normalization' unless normalized.length == value.length
+
         normalized.keys.sort.to_h { |key| [key, normalized.fetch(key)] }
       end
 

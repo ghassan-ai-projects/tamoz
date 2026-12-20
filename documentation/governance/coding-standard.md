@@ -40,8 +40,8 @@ Every slice is gated by:
 
 You may not weaken a gate, scorecard, invariant, or test to obtain a pass.
 
-**Where each gate runs.** CI runs only `rake ci`: no RuboCop or reek, and `quality:architecture`
-skips itself without enola. Those three are checked only by the local run.
+**Where each gate runs.** CI runs RuboCop and `rake ci`, never `ci_full`, and `quality:architecture` skips
+itself without enola: only a local run checks those two. Reek runs only under `rake quality:reek`.
 A rule that only a reviewer can catch is a rule that will be broken; prefer
 moving it into the gate over restating it here.
 
@@ -55,7 +55,7 @@ to it.
 
 - `# frozen_string_literal: true` is the first line of every file.
 - One class or module per file; the file path mirrors the constant path
-  (`Tamoz::Agent::Session` → `gems/tamoz-agent/lib/tamoz/agent/session.rb`) and
+  (`Tamoz::Agent::Session` → `gems/tamoz-agent-session/lib/tamoz/agent/session.rb`) and
   Zeitwerk autoloads it. No circular requires; `require` only at the top of a file.
 - Gem entrypoints (`gems/<gem>/lib/<gem>.rb`) stay thin: load the namespace, let
   Zeitwerk resolve the rest.

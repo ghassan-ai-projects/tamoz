@@ -5,6 +5,7 @@ require_relative "test_helper"
 class DocumentationSurfaceTest < Minitest::Test
   INSTALL = ROOT.join("documentation", "getting-started", "install.md")
   LIMITATIONS = ROOT.join("documentation", "limitations.md")
+  CLI_REFERENCE = ROOT.join("documentation", "reference", "cli.md")
   OPERATIONS = ROOT.join("documentation", "operations", "operations.md")
   README = ROOT.join("README.md")
 
@@ -21,11 +22,29 @@ class DocumentationSurfaceTest < Minitest::Test
   def test_the_install_guide_documents_exactly_the_real_subcommands
     documented = text(INSTALL).scan(/^\| `([a-z-]+)` \| /).flatten
                               .reject { |name| name.start_with?("tamoz-") }
-    real = Tamoz::Agent::CLI::SUBCOMMANDS.map do |name|
+
+    assert_equal real_subcommands.sort, documented.sort
+  end
+
+  def real_subcommands
+    Tamoz::Agent::CLI::SUBCOMMANDS.map do |name|
       {"follow_up" => "follow-up", "followup" => "follow-up"}.fetch(name, name)
     end.uniq
+  end
 
-    assert_equal real.sort, documented.sort
+  def test_the_help_text_lists_exactly_the_real_subcommands
+    lists = capture_help(["--help"])[/^Interactive:.*?(?=\n\n)/m]
+    listed = lists.gsub(/^[A-Z][A-Za-z -]*:/, "").scan(/[a-z][a-z-]*/)
+
+    assert_equal real_subcommands.sort, listed.sort
+  end
+
+  FIRST_WORD_OF_A_ROW_THAT_STARTS_LOWERCASE = /^\| `([a-z][a-z-]*)[ `]/
+
+  def test_the_cli_reference_documents_exactly_the_real_subcommands
+    documented = text(CLI_REFERENCE).scan(FIRST_WORD_OF_A_ROW_THAT_STARTS_LOWERCASE).flatten.uniq
+
+    assert_equal real_subcommands.sort, documented.sort
   end
 
   # Every global flag the guide shows a reader must be a flag the CLI accepts.
@@ -78,6 +97,20 @@ class DocumentationSurfaceTest < Minitest::Test
     documented = text(INSTALL).scan(/^\| `(tamoz-[a-z]+(?:-[a-z]+)*)` \| /).flatten
 
     assert_equal GEM_ROOTS.keys.sort, documented.sort
+  end
+
+  MODEL_ROUTE = %r{--provider\s+([a-z][\w-]*)\s+--model\s+([\w./-]+)|--chat\s+([a-z][\w-]*)/([\w./-]+)}
+
+  def test_the_docs_name_only_recorded_model_routes
+    named = [README, *ROOT.glob("documentation/**/*.md")].flat_map do |path|
+      text(path).scan(MODEL_ROUTE).map { |match| [path.relative_path_from(ROOT).to_s, *match.compact] }
+    end
+    unrecorded = named.reject do |_path, provider, model|
+      provider == "fixture" || Tamoz::Agent::ModelWindows.window(provider:, model:)
+    end
+
+    refute_empty named
+    assert_empty unrecorded
   end
 
   # The limitations page must disclose exactly the release-blocking gaps the

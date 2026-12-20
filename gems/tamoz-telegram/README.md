@@ -19,7 +19,7 @@ HTTP client gem.
 - `poll` — `getUpdates` with the candidate `next_offset` confirming the prior
   durable prefix remotely; `allowed_updates` is always supplied explicitly
 - `deliver` — exactly one `sendMessage`/`editMessageText` per `Delivery`; a
-  timeout on a send becomes `AmbiguousDeliveryError` (genuinely irreconcilable,
+  timeout or network failure on a send becomes `AmbiguousDeliveryError` (genuinely irreconcilable,
   design §10) and is never retried blindly
 - `signal` — `answerCallbackQuery` (ephemeral, unjournaled)
 - `fetch_attachment` — `getFile`, then the bytes from `/file/bot<token>/<file_path>`: the path is

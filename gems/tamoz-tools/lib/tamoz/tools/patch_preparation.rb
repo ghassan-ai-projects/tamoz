@@ -99,6 +99,7 @@ module Tamoz
           if occurrences < group.length
             raise ToolArgumentError, "patch text requested #{group.length} times but found #{occurrences} occurrences"
           end
+          raise ToolArgumentError, "patch text is ambiguous: found #{occurrences} occurrences" if occurrences > group.length
 
           offset = 0
           group.each do |entry|

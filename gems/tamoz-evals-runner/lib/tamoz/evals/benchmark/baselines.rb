@@ -108,7 +108,9 @@ module Tamoz
           return value.to_f if value
 
           series = facts.fetch("#{metric}_series", nil)
-          series.is_a?(Array) && !series.empty? ? series.last.to_f : 0.0
+          raise KeyError, "cell #{cell['cell_id'].inspect} carries no #{metric} value" unless series.is_a?(Array) && !series.empty?
+
+          series.last.to_f
         end
 
         def metric_series(cell, metric)

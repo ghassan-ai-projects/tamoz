@@ -78,10 +78,10 @@ module Tamoz
 
           if @terminal_attempt_statuses.include?(attempt_status)
             unless attempt_status == status_text &&
-                   stored_result_bytes == result_bytes &&
+                   stored_result_bytes&.b == result_bytes.b &&
                    stored_result_digest == result_digest &&
                    stored_external_id == external &&
-                   stored_error_bytes == error_bytes &&
+                   stored_error_bytes&.b == error_bytes.b &&
                    stored_error_digest == error_digest
               raise CheckpointConflictError,
                     'effect attempt already has a different terminal receipt'

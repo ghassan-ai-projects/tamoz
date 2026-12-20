@@ -151,6 +151,55 @@ class SQLiteEffectJournalTest < Minitest::Test
     end
   end
 
+  def test_effect_census_keeps_the_newest_effects_when_the_limit_cuts_and_lists_them_oldest_first
+    with_effect_store do |adapter, _app, store, execution_id|
+      keys = nil
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.census",
+        ttl: store.writer_ttl
+      ) do |writer|
+        keys = %w[task.oldest task.middle task.newest].map do |task_id|
+          prepare_effect(writer.effects, execution_id:, task_id:, safety: :idempotent).record.key
+        end
+      end
+      keys.each_with_index { |key, index| set_effect_created_at(adapter.path, key, 1_000 + index) }
+
+      assert_equal(keys, store.effect_census.map { |row| row.fetch(:effect_key) })
+      assert_equal(keys.last(2), store.effect_census(limit: 2).map { |row| row.fetch(:effect_key) })
+    end
+  end
+
+  def test_repeating_an_identical_non_ascii_receipt_is_idempotent
+    receipts = {
+      "task.utf8.result" => {status: :succeeded, result: {"reply" => "résumé — “quoted” ✅"}},
+      "task.utf8.error" => {status: :failed, error: {"message" => "délai dépassé — réessayez"}}
+    }
+    with_effect_store do |_adapter, _app, store, execution_id|
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.effect",
+        ttl: store.writer_ttl
+      ) do |writer|
+        receipts.each do |task_id, receipt|
+          decision = prepare_effect(writer.effects, execution_id:, task_id:, safety: :idempotent)
+          attempt = {key: decision.record.key, attempt_token: decision.attempt_token}
+          writer.effects.start(**attempt)
+          completed = writer.effects.complete(**attempt, **receipt)
+
+          assert_equal completed, writer.effects.complete(**attempt, **receipt)
+          assert_raises(Tamoz::CheckpointConflictError) do
+            writer.effects.complete(**attempt, **receipt.transform_values do |v|
+              v.is_a?(Hash) ? v.merge("more" => "é") : v
+            end)
+          end
+        end
+      end
+    end
+  end
+
   def test_effect_start_requires_current_graph_fence_but_late_receipt_does_not
     with_effect_store do |_adapter, _app, store, execution_id|
       old_effects = nil
@@ -507,6 +556,83 @@ class SQLiteEffectJournalTest < Minitest::Test
     end
   end
 
+  def test_reconciliation_refuses_a_foreign_writer_row_scope_but_not_a_lost_lease
+    with_effect_store do |_adapter, _app, store, execution_id|
+      decision = nil
+      stale = nil
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.a.start",
+        ttl: store.writer_ttl
+      ) do |writer|
+        decision = prepare_effect(
+          writer.effects,
+          execution_id:,
+          task_id: "task.reconcile.scope",
+          safety: :reconcilable
+        )
+        writer.effects.start(
+          key: decision.record.key,
+          attempt_token: decision.attempt_token
+        )
+      end
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.a.recover",
+        ttl: store.writer_ttl
+      ) do |writer|
+        stale = writer.effects
+        assert_equal :reconcile, prepare_effect(
+          stale,
+          execution_id:,
+          task_id: "task.reconcile.scope",
+          safety: :reconcilable
+        ).action
+      end
+
+      dispositions = %i[completed not_applied unknown]
+      [["thread.b", []], ["thread.effects", ["child"]]].each do |thread_id, namespace|
+        store.open_writer(
+          thread_id:,
+          namespace:,
+          owner_id: "owner.foreign",
+          ttl: store.writer_ttl
+        ) do |writer|
+          dispositions.each do |disposition|
+            error = assert_raises(Tamoz::CheckpointConflictError) do
+              writer.effects.reconcile(
+                key: decision.record.key,
+                disposition:,
+                actor: "reconciler.foreign",
+                evidence: {"observed" => "after"}
+              )
+            end
+            assert_match(/outside the writer row scope/, error.message)
+          end
+        end
+      end
+
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.a.current",
+        ttl: store.writer_ttl
+      ) do |writer|
+        assert_equal :reconcile, writer.effects.fetch(decision.record.key).status
+        reconciled = stale.reconcile(
+          key: decision.record.key,
+          disposition: :completed,
+          actor: "reconciler.a",
+          evidence: {"observed" => "after"}
+        )
+        assert_equal :return, reconciled.action
+        assert_equal :succeeded, reconciled.record.status
+      end
+    end
+  end
+
   def test_durable_runner_rejects_an_unbound_effect_journal
     Dir.mktmpdir("tamoz-effect-context") do |directory|
       adapter = Tamoz::SQLite::Adapter.new(
@@ -547,6 +673,16 @@ class SQLiteEffectJournalTest < Minitest::Test
       yield adapter, app, app.checkpointer, request.execution_id
       adapter.close
     end
+  end
+
+  def set_effect_created_at(path, effect_key, created_at_ms)
+    database = SQLite3::Database.new(path)
+    database.execute(
+      "UPDATE tamoz_effects SET created_at_ms = ? WHERE effect_key = ?",
+      [created_at_ms, effect_key]
+    )
+  ensure
+    database&.close
   end
 
   def base_definition

@@ -284,7 +284,9 @@ module Tamoz
         http.use_ssl = uri.scheme == "https"
         begin
           http.request(Net::HTTP::Post.new(uri, @headers.merge(headers)), body, &)
-        rescue Timeout::Error, IOError, SystemCallError, SocketError, Net::ProtocolError
+        rescue Net::OpenTimeout, SocketError, Errno::ECONNREFUSED
+          raise model_error("transport_failure")
+        rescue Timeout::Error, IOError, SystemCallError, Net::ProtocolError
           raise EffectUnknownError, "model call outcome is unknown"
         end
       end

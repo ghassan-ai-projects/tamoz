@@ -51,7 +51,7 @@ module Tamoz
         lines = content.lines
         first = within_file(arguments.fetch('offset', 1), lines.length)
         window = line_window(lines, first, arguments.fetch('limit', MAX_RANGE_LINES))
-        shown = bounded(numbered(window, first))
+        shown = bounded(window, first)
         [*range_header(arguments.fetch('path'), content, first, shown.length), *shown,
          *truncation(shown, window, first, lines)].join("\n")
       end
@@ -87,7 +87,8 @@ module Tamoz
         candidates.each do |path|
           break if results.length >= Toolbox::MAX_SEARCH_RESULTS
 
-          results.concat(search_file(path, query, remaining: Toolbox::MAX_SEARCH_RESULTS - results.length))
+          results.concat(search_file(path, query, remaining: Toolbox::MAX_SEARCH_RESULTS - results.length,
+                                                  target: base))
         rescue Regexp::TimeoutError
           raise ToolArgumentError, 'regular expression is too slow; use a simpler pattern'
         rescue SystemCallError, IOError
@@ -129,9 +130,13 @@ module Tamoz
         ["... continue with offset #{first + shown.length}"]
       end
 
-      def bounded(lines)
+      def bounded(window, first)
         used = 0
-        lines.take_while { |line| (used += line.bytesize + 1) <= MAX_RANGE_BYTES }
+        shown = numbered(window, first).take_while { |line| (used += line.bytesize + 1) <= MAX_RANGE_BYTES }
+        return shown unless shown.empty? && window.any?
+
+        raise ToolArgumentError,
+              "line #{first} is longer than #{MAX_RANGE_BYTES} bytes and cannot be read; skip it with a later offset"
       end
 
       def numbered(lines, first) = lines.each_with_index.map { |line, index| "#{first + index}\t#{line.chomp}" }
@@ -163,13 +168,14 @@ module Tamoz
         end
       end
 
-      def search_file(path, query, remaining:)
+      def search_file(path, query, remaining:, target:)
         return [] if path.size > Toolbox::MAX_FILE_BYTES
 
         content = path.read(encoding: Encoding::UTF_8)
         unless content.valid_encoding?
-          relative = path.relative_path_from(toolbox.root)
-          raise ToolArgumentError, "#{relative}: file is not valid UTF-8 text"
+          return [] unless path == target
+
+          raise ToolArgumentError, "#{path.relative_path_from(toolbox.root)}: file is not valid UTF-8 text"
         end
 
         content.each_line.with_index(1).each_with_object([]) do |(line, number), matches|

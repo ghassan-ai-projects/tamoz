@@ -16,7 +16,7 @@ rbenv exec bundle exec rake ci
 - **syntax pass** — `ruby -wc` over every source file;
 - **fast tests** — the behavior test set, excluding the slow serial tail;
 - **proto drift check** — the committed gRPC stubs must match a fresh codegen;
-- **architecture check** — Enola against `mcp-arch.yaml`.
+- **architecture check** — Enola against `mcp-arch.yaml`; skipped with a warning where Enola is missing.
 
 `ci` finishes by warning that it skipped the slow set. Changes touching
 durability, MCP, packaging, or committed evidence artifacts must run the

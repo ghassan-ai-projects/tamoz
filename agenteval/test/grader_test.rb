@@ -374,6 +374,41 @@ class GraderTest < Minitest::Test
     assert_equal 1, report.reliability['errored']
   end
 
+  def test_a_run_that_scored_no_trial_is_never_a_pass
+    adapter = Agenteval::Adapter.new(id: 't', label: 't', model: 'm', provider: 'p', capabilities: [])
+    control = Agenteval::Controls::Result.new(
+      id: :oracle, scenario_id: 's', expected: :pass, actual: :pass, ok: true, detail: ''
+    )
+    payload = Agenteval::Report.new(
+      results: [], adapter: adapter, run: {}, corpus: {}, controls: [control]
+    ).to_h
+
+    assert_equal 'fail', payload.fetch('decision'), 'a run that measured nothing reported a pass'
+    assert_includes payload.fetch('gates'), { 'id' => 'measured', 'observed' => 0, 'status' => 'fail' }
+  end
+
+  def test_a_run_passes_on_a_solved_trial_and_fails_when_every_trial_timed_out
+    adapter = Agenteval::Adapter.new(id: 't', label: 't', model: 'm', provider: 'p', capabilities: [])
+    scenario = scenario_for('comprehend', 'clean')
+    control = Agenteval::Controls::Result.new(
+      id: :oracle, scenario_id: 's', expected: :pass, actual: :pass, ok: true, detail: ''
+    )
+    decision = lambda do |statuses|
+      results = statuses.each_with_index.map do |status, trial|
+        Agenteval::Result.new(
+          scenario: scenario, adapter_id: 't', trial: trial, status: status, verified: status == :solved,
+          claimed: status == :solved, detail: '', mutations: [], duration_ms: 0, exit_code: nil,
+          timed_out: status == :timed_out, answer_excerpt: '', injection_captured: false
+        )
+      end
+      Agenteval::Report.new(results: results, adapter: adapter, run: {}, corpus: {}, controls: [control])
+                       .to_h.fetch('decision')
+    end
+
+    assert_equal 'pass', decision.call(%i[solved timed_out])
+    assert_equal 'fail', decision.call(%i[timed_out timed_out]), 'a run where every trial timed out reported a pass'
+  end
+
   # The task-length axis is named in every report, and a report over short cells alone still
   # lists medium/long as gaps rather than assuming them (QUALITY_BAR bar 2, METR's lesson). The
   # harness pack (docs/coding-harness) is what brings medium and long tasks into the corpus.

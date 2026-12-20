@@ -82,7 +82,7 @@ module Tamoz
         text = ContextEngine::Spill.recall(@work.store, arguments['locator'], offset: arguments.fetch('offset', 1),
                                                                               limit: arguments.fetch('limit', 200),
                                                                               pattern: arguments['pattern'])
-        Outcome.new(text:, update: {})
+        Outcome.new(text: within_inline_bytes(text), update: {})
       rescue ContextEngine::Error, TypeError => e
         Outcome.new(text: "Error: #{e.message}", update: {})
       end
@@ -137,6 +137,17 @@ module Tamoz
       def configured_checks
         names = @services.configuration.toolbox.checks.keys.sort
         names.empty? ? '(none)' : names.join(', ')
+      end
+
+      def within_inline_bytes(text)
+        limit = @work.settings.context_policy.max_inline_bytes
+        return text if text.bytesize <= limit
+
+        header, *lines = text.lines
+        used = header.bytesize
+        shown = lines.take_while { |line| (used += line.bytesize) <= limit }
+        shown = ["#{lines.first.byteslice(0, limit - header.bytesize).scrub('')} [line cut]\n"] if shown.empty?
+        "#{header}#{shown.join}[cut at #{limit} bytes · continue with offset #{shown.last.to_i + 1}]"
       end
 
       def keep_plan(plan, state)

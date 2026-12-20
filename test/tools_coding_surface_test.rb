@@ -128,6 +128,19 @@ class ToolsCodingSurfaceTest < Minitest::Test
     end
   end
 
+  def test_a_line_longer_than_the_read_budget_is_refused_with_a_way_forward
+    with_workspace do |toolbox, root|
+      File.write(File.join(root, 'long.txt'), "first\n#{'x' * 60_000}\nlast\n")
+
+      error = assert_raises(Tamoz::Tools::ToolArgumentError) do
+        toolbox.execute('read_file', 'path' => 'long.txt', 'offset' => 2)
+      end
+
+      assert_equal 'line 2 is longer than 51200 bytes and cannot be read; skip it with a later offset', error.message
+      assert toolbox.execute('read_file', 'path' => 'long.txt', 'offset' => 3).end_with?("3\tlast")
+    end
+  end
+
   def test_a_catastrophic_regex_is_refused_not_hung
     with_workspace do |toolbox, root|
       File.write(File.join(root, 'slow.txt'), "#{'a' * 40}!\n")

@@ -71,21 +71,30 @@ module Tamoz
         Open3.popen3(self.class.credential_free_env, *argv, chdir: toolbox.root.to_s,
                                                             pgroup: true) do |stdin, stdout, stderr, wait_thread|
           stdin.close
+          deadline = monotonic_now + toolbox.check_timeout
           limit = Toolbox::MAX_CHECK_OUTPUT_BYTES / 2
-          stdout_reader = Thread.new { read_bounded(stdout, limit:) }
-          stderr_reader = Thread.new { read_bounded(stderr, limit:) }
+          pipes = [stdout, stderr]
+          readers = pipes.map { |pipe| Thread.new { read_bounded(pipe, limit:) } }
           begin
             status = Timeout.timeout(toolbox.check_timeout) { wait_thread.value }
           rescue Timeout::Error
             timed_out = true
             terminate_group(wait_thread.pid, wait_thread)
           ensure
-            stdout_text = stdout_reader.value
-            stderr_text = stderr_reader.value
+            stdout_text, stderr_text = output_by(deadline, readers, pipes)
           end
         end
         [stdout_text, stderr_text, status, timed_out]
       end
+
+      def output_by(deadline, readers, pipes)
+        cutoff = [deadline, monotonic_now + 1].max
+        readers.each { |reader| reader.join([cutoff - monotonic_now, 0].max) }
+        pipes.each(&:close)
+        readers.map(&:value)
+      end
+
+      def monotonic_now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
       def read_bounded(io, limit:)
         output = +''
@@ -100,7 +109,7 @@ module Tamoz
             truncated = true
           end
         end
-      rescue EOFError
+      rescue IOError
         output << "\n... output truncated" if truncated
         output.force_encoding(Encoding::UTF_8).scrub
       end

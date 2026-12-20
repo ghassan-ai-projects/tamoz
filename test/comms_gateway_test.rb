@@ -971,6 +971,19 @@ class CommsGatewayTest < Minitest::Test
     end
   end
 
+  def test_the_longest_telegram_text_is_refused_on_its_own_and_the_batch_moves_on
+    with_gateway do |gateway, transport, store|
+      seed_binding(store)
+      transport.batch([update(330, text: "\u4e2d" * 4096), update(331, text: 'hello')])
+
+      assert_equal :served, gateway.serve_once(drain: false)
+
+      assert_equal 332, store.poll_offset(stream_id: 'telegram:bot:7463512990')
+      assert_equal [%w[rejected inbound_too_large]], inbound_dispositions(store, 330)
+      assert_equal [%w[request accepted]], inbound_dispositions(store, 331)
+    end
+  end
+
   # Invariant 2: a control reply targets the message id the update carries,
   # never the update_id the fixtures once kept equal to it.
   def test_control_replies_target_the_message_id_not_the_update_id

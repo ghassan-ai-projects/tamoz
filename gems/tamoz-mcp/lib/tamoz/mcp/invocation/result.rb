@@ -59,14 +59,16 @@ module Tamoz
           budget = supervisor.config.budgets.max_output_bytes
           blocks, blocks_truncated = attribute_blocks(result['content'], descriptor.source_id, budget)
           structured, structured_truncated = sanitize_structured(result['structuredContent'], budget)
-          text = attributed_text(blocks, descriptor.source_id)
+          text, _left, text_truncated = fit_to_budget(
+            attributed_text(blocks, descriptor.source_id), budget, blocks_truncated
+          )
 
           Observation.new(
             server_id: descriptor.source_id,
             content_blocks: blocks,
             text: text,
             structured_content: structured,
-            truncated: blocks_truncated || structured_truncated
+            truncated: text_truncated || structured_truncated
           )
         end
 

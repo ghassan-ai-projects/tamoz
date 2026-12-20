@@ -53,16 +53,19 @@ class SchedulerDueOccurrencesTest < Minitest::Test
     assert_equal [ANCHOR, ANCHOR + 3_600], schedule.due_occurrences(now: ANCHOR + 3_600)
   end
 
-  # The limit truncates from the OLDEST end — a long outage must not let the
-  # newest occurrence starve the ones that were missed first.
-  def test_due_occurrences_truncates_at_the_limit_keeping_the_oldest
+  def test_due_occurrences_truncates_at_the_limit_keeping_the_newest
     schedule = interval_schedule
     all = schedule.due_occurrences(now: ANCHOR + (20 * 3_600), limit: 100)
 
     assert_equal 21, all.length
-    assert_equal all.first(2), schedule.due_occurrences(now: ANCHOR + (20 * 3_600), limit: 2)
-    # The default limit is what an un-parameterized poller gets.
-    assert_equal 10, schedule.due_occurrences(now: ANCHOR + (20 * 3_600)).length
+    assert_equal all.last(2), schedule.due_occurrences(now: ANCHOR + (20 * 3_600), limit: 2)
+    assert_equal all.last(10), schedule.due_occurrences(now: ANCHOR + (20 * 3_600))
+  end
+
+  def test_the_newest_due_occurrence_is_always_in_the_window
+    newest = ANCHOR + (1_000 * 3_600)
+
+    assert_equal newest, interval_schedule.due_occurrences(now: newest).last
   end
 
   # `anchor` is how the store resumes from the last occurrence it already

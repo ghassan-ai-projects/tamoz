@@ -14,6 +14,7 @@ module Tamoz
         @results = Queue.new
         @active = {}.compare_by_identity
         @active_mutex = Mutex.new
+        @stuck = {}
         @collected = {}
       end
 
@@ -70,7 +71,11 @@ module Tamoz
       end
 
       def clear_active
-        @active_mutex.synchronize { @active.delete(Thread.current) }
+        recovered = @active_mutex.synchronize do
+          @active.delete(Thread.current)
+          @stuck.delete(Thread.current)
+        end
+        @on_stuck.call(-1) if recovered
       end
 
       def submit
@@ -141,8 +146,10 @@ module Tamoz
       end
 
       def mark_stuck_jobs
-        active_jobs = @active_mutex.synchronize { @active.values.to_h }
-        stuck_jobs = active_jobs.reject { |index, _worker_name| @collected.key?(index) }
+        stuck_jobs = @active_mutex.synchronize do
+          @stuck = @active.reject { |_worker, (index, _worker_name)| @collected.key?(index) }
+          @stuck.values.to_h
+        end
         stuck_jobs.each { |index, worker_name| @collected[index] = TaskResult::Stuck.new(index:, worker_name:) }
         @on_stuck.call(stuck_jobs.length)
       end

@@ -23,7 +23,7 @@ export DEEPSEEK_API_KEY='...'
 rbenv exec bundle install
 ```
 
-The runtime names its model once (`tamoz setup --chat deepseek/deepseek-v4-flash`);
+The runtime names its model once (`tamoz setup --chat deepseek/deepseek-flash`);
 a single command may name another with `--provider` and `--model` together.
 
 Use the credential and model names for the provider you actually selected. Do
@@ -379,7 +379,7 @@ held-out scenarios, and stages it for `tamoz skills promote`.
 
 ## 7. Telegram gateway
 
-For one bot on one machine, `tamoz channel add telegram` pairs it and `tamoz telegram
+For one bot on one machine, `tamoz channel add telegram` pairs it and `tamoz
 start --env-file .env` runs the gateway and a `--work-routing` worker together;
 see [`telegram.md`](telegram.md) §0. The rest of this section is for running the
 processes under your own supervisor.

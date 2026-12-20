@@ -139,7 +139,9 @@ context because they carry execution identity. Terminal failure groups and settl
 counts/latencies use completion time, so delayed failures belong to the window in which they ended.
 
 `postmortem --analysis FILE` embeds the findings report it is given and labels
-it as not verified by the postmortem command; produce it with `tamoz investigate`.
+it as not verified by the postmortem command; produce it with `tamoz --json investigate`.
+`--json` goes before the verb and prints one JSON event per line; the report
+`--analysis` reads is the `data` of the last line.
 
 ### Let Tamoz investigate itself
 
@@ -176,7 +178,7 @@ sources:
 ```
 
 ```bash
-rbenv exec bundle exec tamoz --runtime-dir ~/.tamoz investigate "What went wrong in the last 24 hours, and why?" --json > analysis.json
+rbenv exec bundle exec tamoz --runtime-dir ~/.tamoz --json investigate "What went wrong in the last 24 hours, and why?" | tail -n 1 | jq .data > analysis.json
 rbenv exec bundle exec tamoz --runtime-dir ~/.tamoz postmortem --title "Overnight failures" --out ~/.tamoz/postmortems --analysis analysis.json
 ```
 

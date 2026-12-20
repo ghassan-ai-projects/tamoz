@@ -50,6 +50,11 @@ module Tamoz
           row = EffectJournalRows.effect(tx, effect_key, 'effect.reconcile.row')
           raise CheckpointConflictError, 'effect does not exist' unless row
 
+          lease = @guard.lease
+          unless [row.fetch(2), row.fetch(3)] == [lease.thread_id, lease.namespace]
+            raise CheckpointConflictError,
+                  'effect reconciliation outside the writer row scope'
+          end
           status = row.fetch(9)
           unless status == 'reconcile'
             raise CheckpointConflictError,

@@ -25,6 +25,17 @@ class SessionMemoryEpisodeTest < Minitest::Test
     assert_equal ['Task: Hello | Outcome: direct_response'], record('direct_response')
   end
 
+  def test_a_failed_write_is_said_on_the_error_stream_and_does_not_fail_the_turn
+    access = Object.new
+    def access.record_experience(**) = raise(IOError, 'memory store is locked')
+    state = { terminal_reason: 'answered', task: 'Hello', session: { 'session_id' => 'telegram.thread' } }
+    memory = Tamoz::Agent::SessionMemory.new(configuration: Configuration.new(Object.new, access))
+
+    _, err = capture_io { memory.record_episode_memory(state, { 'satisfied' => false, 'evidence' => [] }) }
+
+    assert_equal "tamoz: this turn's experience was not remembered (IOError)\n", err
+  end
+
   def test_an_unverified_completion_and_a_stop_are_not
     assert_empty record('done')
     assert_empty record('handed_off')

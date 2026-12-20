@@ -162,9 +162,8 @@ class CanonicalCrossSurfaceCompositionTest < Minitest::Test
   end
 
   def oversized_then_admitted(fixture)
-    # The envelope bound and the default intake limit coincide at 8192, so a
-    # revision bump tightening the DEPLOYED limit is what makes admission's
-    # typed oversize refusal reachable through the real Normalizer seam.
+    # A revision bump tightening the DEPLOYED limit makes admission's typed
+    # oversize refusal reachable through the real Normalizer seam.
     tighten_surface_limit(fixture, max_inbound_bytes: 4096)
     requests_before = fixture.request_ids_for(CONVERSATION_B).length
 

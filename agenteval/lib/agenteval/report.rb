@@ -20,6 +20,8 @@ module Agenteval
 
     def scored = @results.select { |result| result.status != :error }
 
+    def measured = scored.count { |result| result.status != :timed_out }
+
     def counts
       scored.group_by(&:status).transform_values(&:length)
     end
@@ -62,7 +64,8 @@ module Agenteval
         # Graders that cannot discriminate invalidate every other gate, so this one is
         # reported first among the reasons a run fails.
         {"id" => "graders_discriminate", "observed" => control_block["disagreements"],
-         "status" => control_block["disagreements"].zero? && control_block["ran"] ? "pass" : "fail"}
+         "status" => control_block["disagreements"].zero? && control_block["ran"] ? "pass" : "fail"},
+        {"id" => "measured", "observed" => measured, "status" => measured.zero? ? "fail" : "pass"}
       ]
     end
 

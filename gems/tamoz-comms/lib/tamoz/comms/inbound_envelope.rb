@@ -26,7 +26,7 @@ module Tamoz
       MAX_ATTACHMENT_LABEL_BYTES = 255
       MAX_ID_BYTES = 256
       MAX_ID_VALUE = 9_999_999_999_999_999
-      MAX_TEXT_BYTES = 8192
+      MAX_TEXT_BYTES = 16_384
       MAX_FIELD_BYTES = 4096
       TIMES = %i[platform_time observed_time ingestion_time].freeze
       OPTIONAL = (%i[message_id reply_to callback_message_id callback_query_id text command arguments] + TIMES)

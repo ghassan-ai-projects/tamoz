@@ -101,6 +101,16 @@ class ApprovalGrantKeyTest < Minitest::Test
     end
   end
 
+  def test_no_workspace_root_degrades_to_once
+    request = Approval::Request.new(tool: :apply_patch, verb: :write, argv: [], targets: ['/workspace/a.rb'],
+                                    effect_class: :bounded, session_id: 's1', workspace_root: nil)
+    decision = Approval::Evaluator.new(build_engine(profile: 'review').policy).evaluate(request)
+
+    assert_equal :ask, decision.verdict
+    assert_equal [:once], decision.grant_offer.scopes
+    assert_empty decision.grant_offer.key
+  end
+
   def test_child_task_offer_once_only
     engine_for(base_like) do |eng|
       decision = eng.decide(eng.build_request(tool: 'child_task', argv: ['do thing'], targets: [], effect_class: :bounded, session_id: 's1'))

@@ -85,12 +85,13 @@ class ModelSpeechTest < Minitest::Test
     end
   end
 
-  def test_an_unreachable_endpoint_is_an_unknown_outcome_and_a_blank_voice_is_refused
+  def test_an_unreachable_endpoint_is_a_failed_call_and_a_blank_voice_is_refused
     port = TCPServer.open('127.0.0.1', 0) { |server| server.addr[1] }
     transport = Tamoz::Agent::EpisodeModelTransport.new(endpoint: "http://127.0.0.1:#{port}/v1", model: 'm',
                                                         provider: 'openrouter')
 
-    assert_raises(Tamoz::EffectUnknownError) { transport.speak(text: 'x', voice: 'v') }
+    assert_equal 'transport_failure',
+                 assert_raises(Tamoz::Agent::ModelCallError) { transport.speak(text: 'x', voice: 'v') }.code
     assert_raises(Tamoz::ConfigurationError) { transport.speak(text: 'x', voice: '') }
   end
 

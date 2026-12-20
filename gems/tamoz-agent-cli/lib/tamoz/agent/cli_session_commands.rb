@@ -426,7 +426,15 @@ module Tamoz
       end
 
       def control_value!(argv, label)
-        value = argv.join(' ').strip
+        words = argv.take_while { |word| word != '--' }
+        option = words.find { |word| @parser.option?(word) }
+        if option
+          raise OptionParser::InvalidOption,
+                "#{option} (options go before the verb; " \
+                'to send it as task text, quote the task or put it after a bare --)'
+        end
+
+        value = (words + argv.drop(words.length + 1)).join(' ').strip
         raise OptionParser::MissingArgument, label if value.empty?
 
         value
