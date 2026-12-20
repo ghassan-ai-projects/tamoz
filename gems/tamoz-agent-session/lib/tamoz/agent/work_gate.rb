@@ -10,7 +10,7 @@ module Tamoz
     # rubocop:disable Metrics/ClassLength -- one gate owns all work tool routing and approval state.
     class WorkGate
       PLAN_BOUND_TOOLS = (WorkContext::MUTATING_TOOLS + %w[run_check]).freeze
-      UNSPILLED = %w[read_file web_search].freeze
+      UNSPILLED = %w[read_file web_search recall_output].freeze
 
       def initialize(services:, work:, tools:)
         @services = services
