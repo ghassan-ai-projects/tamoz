@@ -427,11 +427,11 @@ module Tamoz
 
       def control_value!(argv, label)
         words = argv.take_while { |word| word != '--' }
-        option = words.find { |word| word.start_with?('--') || word == '-h' }
-        print_help if %w[-h --help].include?(option)
+        print_help if %w[-h --help].include?(words.find { |word| word.start_with?('--') || word == '-h' })
+        option = words.find { |word| @parser.option?(word) }
         if option
           raise OptionParser::InvalidOption,
-                "#{option} (options go first; text after a bare -- is always task text)"
+                "#{option} (options go before the verb; text after a bare -- is always task text)"
         end
 
         value = (words + argv.drop(words.length + 1)).join(' ').strip

@@ -51,9 +51,11 @@ on. Run `tamoz <subcommand> --help` for a subcommand's own options.
 
 Where the rest of the line is the task (`ask`, `code`, `investigate`,
 `deep-research`, `follow-up`, `redirect` and the one-shot form), options go
-first. A word that starts with `--` after the task has begun is a usage error,
-not task text, and `--help` or `-h` there prints help without starting a turn.
-Text after a bare `--` is always task text: `tamoz ask -- --help means what?`.
+before the verb. One of the global options above written after it (`--json`,
+`--model=NAME`) is a usage error, not task text; any other word, `--force`
+included, stays task text. `--help` or `-h` there prints help without starting
+a turn. Text after a bare `--` is always task text:
+`tamoz ask -- --help means what?`.
 
 ## Interactive subcommands
 

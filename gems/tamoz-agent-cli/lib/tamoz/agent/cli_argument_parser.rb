@@ -32,6 +32,8 @@ module Tamoz
           [options, subcommand, argv + text]
         end
 
+        def option?(word) = grammar(default_options).top.long.key?(word[/\A--([^=]+)/, 1])
+
         private
 
         def default_options

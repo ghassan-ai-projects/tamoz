@@ -109,21 +109,21 @@ class AgentCLITest < Minitest::Test
     end
   end
 
-  def test_an_option_after_the_task_is_a_usage_error_not_task_text
+  def test_a_known_option_after_the_task_is_a_usage_error_not_task_text
     with_cli_workspace do |workspace, session_dir|
-      built = []
-      err = StringIO.new
+      [%w[ask fix it --json], %w[ask fix it --model=other]].each do |argv|
+        built = []
+        err = StringIO.new
 
-      status = run_cli(["ask", "fix", "it", "--json"], workspace:, session_dir:, err:,
-                                                       factory: ->(options) { built << options })
+        status = run_cli(argv, workspace:, session_dir:, err:, factory: ->(options) { built << options })
 
-      assert_equal Tamoz::Agent::CLI::USAGE_ERROR, status
-      assert_match(/--json \(options go first/, err.string)
-      assert_empty built
+        assert_equal [Tamoz::Agent::CLI::USAGE_ERROR, []], [status, built]
+        assert_match(/#{argv.last} \(options go before the verb/, err.string)
+      end
     end
   end
 
-  def test_an_option_after_a_one_shot_task_is_a_usage_error_not_task_text
+  def test_a_known_option_after_a_one_shot_task_is_a_usage_error_not_task_text
     built = []
     err = StringIO.new
 
@@ -135,7 +135,7 @@ class AgentCLITest < Minitest::Test
     assert_empty built
   end
 
-  def test_text_after_a_bare_double_dash_is_always_task_text
+  def task_the_model_saw(argv)
     with_cli_workspace do |workspace, session_dir|
       model = ScriptedModel.new(
         plan: [plan_for("read_file", {"path" => "note.txt"}, id: "s1")], review: [accepted_review],
@@ -143,12 +143,19 @@ class AgentCLITest < Minitest::Test
       )
       File.write(File.join(workspace, "note.txt"), "hello\n")
 
-      run_cli(["ask", "--", "--help", "means", "what"], session: "dashes", workspace:, session_dir:,
-                                                        factory: ->(_options) { model })
+      run_cli(argv, session: "words", workspace:, session_dir:, factory: ->(_options) { model })
 
-      assert_includes model.calls.first.fetch(:prompt), "--help means what"
-      refute_includes model.calls.first.fetch(:prompt), "-- --help"
+      model.calls.first && JSON.parse(model.calls.first.fetch(:prompt)).fetch("task")
     end
+  end
+
+  def test_a_word_with_dashes_that_is_not_an_option_stays_task_text
+    assert_equal "how to undo git push --force", task_the_model_saw(%w[ask how to undo git push --force])
+    assert_equal "--force is ignored, why", task_the_model_saw(["ask", "--force is ignored, why"])
+  end
+
+  def test_text_after_a_bare_double_dash_is_always_task_text
+    assert_equal "--help means what", task_the_model_saw(%w[ask -- --help means what])
   end
 
   def test_adaptive_routing_is_available_on_the_durable_cli_surface
