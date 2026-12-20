@@ -5,7 +5,6 @@
 # Nothing here reaches up into session, worker, or CLI code.
 require "tamoz/agent_kernel"
 require "tamoz/agent_memory"
-require "tamoz/agent_profile"
 require "tamoz/research"
 
 require_relative "agent/improvement/version"

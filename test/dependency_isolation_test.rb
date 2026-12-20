@@ -346,17 +346,6 @@ class DependencyIsolationTest < Minitest::Test
     end
   end
 
-  def test_improvement_reaches_the_profile_gem_through_its_declared_dependencies
-    script = <<~RUBY
-      require "json"
-      require "tamoz/agent_improvement"
-      puts JSON.generate("transition" => Tamoz::Agent::Profile::Transition.name)
-    RUBY
-    result = capture_json(script, load_path_of(declared_tamoz_gems("tamoz-agent-improvement")))
-
-    assert_equal "Tamoz::Agent::Profile::Transition", result.fetch("transition")
-  end
-
   def test_no_production_gemspec_depends_on_evals
     production = GEM_ROOTS.except("tamoz-evals", "tamoz-evals-runner")
 
@@ -447,29 +436,16 @@ class DependencyIsolationTest < Minitest::Test
   # Runs `script` in a pristine child ruby (clean env, this repo's load path),
   # asserts it succeeded, and parses its JSON. Every isolation probe reports
   # through stdout JSON, so this owns the whole capture cycle.
-  def capture_json(script, load_path = LOAD_PATH_ARGUMENTS)
+  def capture_json(script)
     stdout, stderr, status = Open3.capture3(
       clean_environment,
       RbConfig.ruby,
-      *load_path,
+      *LOAD_PATH_ARGUMENTS,
       "-e",
       script
     )
     assert status.success?, stderr
     JSON.parse(stdout)
-  end
-
-  def declared_tamoz_gems(name, seen = [])
-    return seen if seen.include?(name)
-
-    seen << name
-    spec = Gem::Specification.load(GEM_ROOTS.fetch(name).join("#{name}.gemspec").to_s)
-    spec.runtime_dependencies.map(&:name).grep(/\Atamoz-/).each { |dependency| declared_tamoz_gems(dependency, seen) }
-    seen
-  end
-
-  def load_path_of(gem_names)
-    gem_names.flat_map { |name| ["-I", GEM_ROOTS.fetch(name).join("lib").to_s] }
   end
 
   # Every `tamoz/**/*.rb` feature path the named gems declare, as require-relative

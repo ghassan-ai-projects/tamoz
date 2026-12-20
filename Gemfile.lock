@@ -34,7 +34,6 @@ PATH
     tamoz-agent-improvement (1.0.0.rc.1)
       tamoz-agent-kernel (= 1.0.0.rc.1)
       tamoz-agent-memory (= 1.0.0.rc.1)
-      tamoz-agent-profile (= 1.0.0.rc.1)
       tamoz-research (= 1.0.0.rc.1)
 
 PATH
