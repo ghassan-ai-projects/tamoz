@@ -91,13 +91,7 @@ module Tamoz
 
       SINGLE_ARG_SUBCOMMANDS = %w[list].freeze
 
-      # `--help` on any of these subcommands prints that subcommand's options
-      # and stops there, without opening a runtime directory it was never
-      # asked to touch.
-      NEEDS_HELP_CATCH = %w[
-        comms channel setup start service queue worker status result backup schedule approve observe trace
-        diagnose explain postmortem mcp
-      ].freeze
+      TASK_HANDLERS = %i[cmd_ask cmd_code cmd_investigate cmd_deep_research cmd_follow_up cmd_redirect].freeze
 
       THREAD_ID_PATTERN = /\A[A-Za-z0-9_\-.]{1,64}\z/
 
@@ -129,10 +123,8 @@ module Tamoz
         options, subcommand, sub_argv = @parser.parse(argv)
         return 0 if options[:terminal]
 
-        if subcommand
-          dispatch_subcommand(subcommand, options, sub_argv)
-        else
-          run_one_shot(options, sub_argv)
+        catch(:tamoz_subcommand_help) do
+          subcommand ? dispatch_subcommand(subcommand, options, sub_argv) : run_one_shot(options, sub_argv)
         end
       rescue OptionParser::ParseError, ArgumentError => e
         handle_usage_error(e)
@@ -161,17 +153,21 @@ module Tamoz
       end
 
       def dispatch_subcommand(subcommand, options, argv)
-        @policy.validate_check_config(options)
-        @policy.validate_profile_usage(options, subcommand)
-
         handler = SUBCOMMAND_HANDLERS.fetch(subcommand) do
           raise OptionParser::InvalidArgument, "unknown subcommand: #{subcommand}"
         end
+        return task_help if TASK_HANDLERS.include?(handler) && %w[-h --help].include?(argv.first)
+
+        @policy.validate_check_config(options)
+        @policy.validate_profile_usage(options, subcommand)
         arguments = SINGLE_ARG_SUBCOMMANDS.include?(subcommand) ? [options] : [options, argv]
 
-        return catch(:tamoz_subcommand_help) { __send__(handler, *arguments) } if NEEDS_HELP_CATCH.include?(subcommand)
-
         __send__(handler, *arguments)
+      end
+
+      def task_help
+        @parser.parse(['--help'])
+        0
       end
 
       def run_one_shot(options, argv)
@@ -186,8 +182,7 @@ module Tamoz
 
         @policy.validate_profile_usage(options, 'one-shot')
         @policy.validate_check_config(options)
-        task = argv.join(' ').strip
-        raise OptionParser::MissingArgument, 'TASK' if task.empty?
+        task = control_value!(argv, 'TASK')
 
         OneShot.new(out: @out, err: @err, input: @input, events: @events, models: @models).run(task, options)
       end

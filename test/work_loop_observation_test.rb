@@ -127,6 +127,34 @@ class WorkLoopObservationTest < Minitest::Test
     end
   end
 
+  def recalling(text, arguments = {})
+    with_work_workspace(files: { 'lib/long.rb' => text }) do |root, adapter|
+      recall = lambda do |messages|
+        locator = messages.last.fetch('content')[/artifact:sha256:[0-9a-f]{64}/]
+        { calls: [['recall_output', { 'locator' => locator }.merge(arguments)]] }
+      end
+      search = ['search_text', { 'query' => 'x', 'path' => 'lib/long.rb' }]
+      outcome, model = run_turns(root, adapter, [{ calls: [search] }, recall, { content: 'Stopped.' }])
+      yield outcome.state.fetch(:work_entries).find { |entry| entry['name'] == 'recall_output' }, tool_results(model)
+    end
+  end
+
+  def test_a_read_back_of_a_stored_result_is_shown_not_stored_again
+    recalling(long_lines(100).fetch('lib/long.rb'), 'offset' => 20) do |entry, results|
+      refute(entry['spilled'], 'a read-back stored again can never be read')
+      assert_match(/ 40$/, results.last)
+      assert_match(/continue with offset \d+/, results.last)
+    end
+  end
+
+  def test_a_read_back_of_one_very_long_line_stays_inside_the_inline_budget
+    recalling("#{'x' * 60_000}\n") do |entry, results|
+      refute(entry['spilled'])
+      assert_operator results.last.bytesize, :<, 8192 + 512
+      assert_match(/continue with offset 2/, results.last)
+    end
+  end
+
   # A created file is not an observed one: `create_file` refuses to overwrite, so the model cannot
   # have seen bytes it brought into existence in the same breath. Without this, one create_file
   # followed by an apply_patch is a blind edit with extra steps.

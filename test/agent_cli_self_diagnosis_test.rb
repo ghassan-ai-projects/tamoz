@@ -122,6 +122,13 @@ class AgentCLISelfDiagnosisTest < Minitest::Test
     end
   end
 
+  def test_postmortem_help_names_the_command_that_really_prints_the_report
+    _, out, = cli('postmortem', '--help')
+
+    assert_includes out, '`tamoz --json investigate`'
+    refute_includes out, 'investigate --json'
+  end
+
   def test_invalid_analysis_documents_end_typed
     with_runtime do |directory|
       bad = File.join(directory, 'bad.json')

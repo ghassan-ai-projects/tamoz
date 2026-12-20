@@ -24,11 +24,15 @@ module Tamoz
         # exactly what OptionParser drives here.
         def parse(argv)
           options = default_options
+          marker = argv.index('--')
+          text = marker ? argv.slice!(marker..) : []
           grammar(options).order!(argv)
 
           subcommand = @subcommands.include?(argv.first) ? argv.shift : nil
-          [options, subcommand, argv]
+          [options, subcommand, argv + text]
         end
+
+        def option?(word) = grammar(default_options).top.long.key?(word[/\A--([^=]+)/, 1])
 
         private
 
@@ -57,9 +61,10 @@ module Tamoz
                      tamoz [options] TASK
 
               Interactive:  ask, code, investigate, deep-research, resume, continue, list, show,
-                            follow-up, redirect, cancel, resolve, profile, probes
-              Unattended:   setup, channel, start, service, queue, worker, status, schedule, approve, observe,
-                            trace, improve
+                            follow-up, redirect, cancel, resolve, reset, compact, usage, context,
+                            think, verbose, profile, probes, skills, memory
+              Unattended:   setup, channel, start, service, queue, worker, status, result, backup,
+                            schedule, approve, observe, trace, comms, improve
               Self-diagnosis: diagnose, explain, postmortem
               MCP server:   mcp
 

@@ -98,6 +98,20 @@ class AgentCliMemoryTest < Minitest::Test
     [status, out.string, err.string]
   end
 
+  def test_a_missing_id_or_an_unknown_action_is_a_usage_error
+    with_runtime do |runtime|
+      enable_memory(runtime)
+      session_dir = File.join(runtime.dir, 'sessions')
+
+      [%w[show], %w[forget], %w[bogus]].each do |args|
+        status, _, err = memory_cli(runtime, session_dir, *args)
+
+        assert_equal Tamoz::Agent::CLI::USAGE_ERROR, status, args.inspect
+        refute_empty err
+      end
+    end
+  end
+
   def test_operator_lists_forgets_and_consolidates
     with_runtime do |runtime|
       enable_memory(runtime)

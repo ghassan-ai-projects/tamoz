@@ -751,7 +751,7 @@ module Tamoz
           )
         )
       rescue StandardError => error
-        @err.puts "tamoz: observability disabled: #{error.message}" if @env["TAMOZ_OBSERVABILITY_DEBUG"]
+        @err.puts "tamoz: observability disabled: #{error.message}"
         Tamoz::Observability::Recorder::Null::INSTANCE
       end
 

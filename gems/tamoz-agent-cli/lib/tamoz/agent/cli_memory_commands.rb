@@ -57,14 +57,16 @@ module Tamoz
       def run_memory_action(action, argv, access, options)
         case action
         when 'list' then list_memory(access, argv.join(' '))
-        when 'show' then show_memory(access, argv.fetch(0))
-        when 'forget' then forget_memory(access, argv.fetch(0))
+        when 'show' then show_memory(access, memory_id!(argv))
+        when 'forget' then forget_memory(access, memory_id!(argv))
         when 'consolidate' then consolidate_memory(access, options)
         else
           @err.puts 'usage: tamoz memory list [QUERY] | show ID | forget ID | consolidate'
-          2
+          CLI::USAGE_ERROR
         end
       end
+
+      def memory_id!(argv) = argv.fetch(0) { raise OptionParser::MissingArgument, 'ID' }
 
       def list_memory(access, query)
         records = access.list(query)

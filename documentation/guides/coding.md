@@ -30,8 +30,8 @@ rbenv exec bundle exec tamoz --provider openrouter --model deepseek/deepseek-v4.
   a check, a turn that changes files can finish only as `done_unverified`.
 - `--guidance FILE` adds project guidance such as `AGENTS.md`. The flag is
   repeatable. See [Project guidance](#project-guidance).
-- Global options go **before** the subcommand. Anything after `code` becomes
-  part of the task text, so `code --check t=x "Add X"` configures no check.
+- Global options go **before** the subcommand. One written after `code` is a
+  usage error, so `code --check t=x "Add X"` is refused and configures no check.
 - Tamoz creates the session directory with mode `0700`. It refuses an existing
   session directory that has any group or other permission bit set.
 

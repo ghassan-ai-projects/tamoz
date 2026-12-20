@@ -379,7 +379,7 @@ held-out scenarios, and stages it for `tamoz skills promote`.
 
 ## 7. Telegram gateway
 
-For one bot on one machine, `tamoz channel add telegram` pairs it and `tamoz telegram
+For one bot on one machine, `tamoz channel add telegram` pairs it and `tamoz
 start --env-file .env` runs the gateway and a `--work-routing` worker together;
 see [`telegram.md`](telegram.md) §0. The rest of this section is for running the
 processes under your own supervisor.

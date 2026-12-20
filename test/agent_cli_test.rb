@@ -96,6 +96,95 @@ class AgentCLITest < Minitest::Test
     end
   end
 
+  def test_help_after_a_task_verb_prints_help_and_builds_no_model
+    with_cli_workspace do |workspace, session_dir|
+      %w[ask code follow-up redirect].each do |verb|
+        built = []
+        out = StringIO.new
+
+        status = Tamoz::Agent::CLI.run(["--session-dir", session_dir, "--root", workspace, verb, "--help"],
+                                       out:, err: StringIO.new, env: {}, model_factory: ->(options) { built << options })
+
+        assert_equal [0, []], [status, built], verb
+        assert_includes out.string, "Usage: tamoz [global-options] [subcommand] [options] [ARGS]"
+      end
+
+      unchecked = ["--session-dir", session_dir, "--root", workspace, "--check", "t=true", "ask", "--help"]
+      assert_equal 0, Tamoz::Agent::CLI.run(unchecked, out: StringIO.new, err: StringIO.new, env: {},
+                                                       model_factory: ->(_options) { flunk "built a model" })
+    end
+  end
+
+  def test_help_after_a_read_only_task_verb_comes_before_its_refusal_of_changes
+    with_cli_workspace do |workspace, session_dir|
+      %w[investigate deep-research].each do |verb|
+        out = StringIO.new
+
+        status = run_cli([verb, "-h"], workspace:, session_dir:, out:, factory: ->(_options) { flunk "built a model" })
+
+        assert_equal 0, status, verb
+        assert_includes out.string, "Usage: tamoz [global-options] [subcommand] [options] [ARGS]"
+      end
+    end
+  end
+
+  def test_a_known_option_after_the_task_is_a_usage_error_not_task_text
+    with_cli_workspace do |workspace, session_dir|
+      [%w[ask fix it --json], %w[ask fix it --model=other]].each do |argv|
+        built = []
+        err = StringIO.new
+
+        status = run_cli(argv, workspace:, session_dir:, err:, factory: ->(options) { built << options })
+
+        assert_equal [Tamoz::Agent::CLI::USAGE_ERROR, []], [status, built]
+        assert_match(/#{argv.last} \(options go before the verb/, err.string)
+      end
+    end
+  end
+
+  def test_a_known_option_after_a_one_shot_task_is_a_usage_error_not_task_text
+    built = []
+    err = StringIO.new
+
+    status = Tamoz::Agent::CLI.run(["--model", "model", "inspect", "this", "--json"], out: StringIO.new, err:,
+                                                                                      env: {"OPENAI_API_KEY" => "key"}, model_factory: ->(options) { built << options })
+
+    assert_equal Tamoz::Agent::CLI::USAGE_ERROR, status
+    assert_match(/--json/, err.string)
+    assert_empty built
+  end
+
+  def task_the_model_saw(argv, session: "words")
+    with_cli_workspace do |workspace, session_dir|
+      model = ScriptedModel.new(
+        plan: [plan_for("read_file", {"path" => "note.txt"}, id: "s1")], review: [accepted_review],
+        verify: [{"answer" => "hello", "satisfied" => true, "evidence" => ["note.txt"]}]
+      )
+      File.write(File.join(workspace, "note.txt"), "hello\n")
+
+      run_cli(argv, session:, workspace:, session_dir:, factory: ->(_options) { model })
+
+      model.calls.first && JSON.parse(model.calls.first.fetch(:prompt)).fetch("task")
+    end
+  end
+
+  def test_a_word_with_dashes_that_is_not_an_option_stays_task_text
+    assert_equal "how to undo git push --force", task_the_model_saw(%w[ask how to undo git push --force])
+    assert_equal "--force is ignored, why", task_the_model_saw(["ask", "--force is ignored, why"])
+  end
+
+  def test_a_help_flag_inside_the_task_is_task_text
+    assert_equal "what does df -h show", task_the_model_saw(%w[ask what does df -h show])
+  end
+
+  def test_text_after_a_bare_double_dash_is_always_task_text
+    assert_equal "--help means what", task_the_model_saw(%w[ask -- --help means what])
+  end
+
+  def test_text_after_a_bare_double_dash_with_no_verb_is_task_text
+    assert_equal "--help means what", task_the_model_saw(%w[-- --help means what], session: nil)
+  end
+
   def test_adaptive_routing_is_available_on_the_durable_cli_surface
     with_cli_workspace do |workspace, session_dir|
       File.write(File.join(workspace, "note.txt"), "hello\n")
