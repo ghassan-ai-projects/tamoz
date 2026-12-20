@@ -47,7 +47,7 @@ module Tamoz
 
         @state_mutex.synchronize do
           @stuck_workers += count
-          @circuit_open = true if @stuck_workers >= stuck_worker_limit
+          @circuit_open = @stuck_workers >= stuck_worker_limit
         end
       end
 

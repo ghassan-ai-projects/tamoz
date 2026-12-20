@@ -28,10 +28,11 @@ module Tamoz
       def call_many(child, inputs, context)
         compiled!(child)
         indexes = inputs.map { next_call_index }
+        no_pause = context.with(interrupts: method(:refuse_pause))
         threads = inputs.zip(indexes).map do |input, call_index|
           Thread.new do
             Thread.current.report_on_exception = false
-            call_at(child, input, context, call_index)
+            call_at(child, input, no_pause, call_index)
           end
         end
         threads.each { |thread| thread.join rescue Exception } # rubocop:disable Style/RescueModifier -- joined only; value re-raises below
@@ -42,6 +43,11 @@ module Tamoz
 
       def compiled!(child)
         raise ConfigurationError, "graph runtime can invoke only a compiled graph" unless child.is_a?(Compiled)
+      end
+
+      def refuse_pause(descriptor)
+        raise ConfigurationError,
+              "subgraph #{descriptor.fetch('graph')} paused under call_many, which cannot pause; run it with call"
       end
 
       def call_at(child, input, context, call_index)
