@@ -96,7 +96,7 @@ class CommsValuesTest < Minitest::Test
     assert_raises(Comms::ValidationError) { envelope(correspondent_id: 'telegram:chat:1') }
     assert_raises(Comms::ValidationError) { envelope(conversation_id: 'telegram:room:2') }
     assert_raises(Comms::ValidationError) { envelope(kind: 'media') }
-    assert_raises(Comms::ValidationError) { envelope(text: 'x' * 9000) }
+    assert_raises(Comms::ValidationError) { envelope(text: 'x' * (Comms::InboundEnvelope::MAX_TEXT_BYTES + 1)) }
     assert_raises(Comms::ValidationError) { envelope(command: 'help', arguments: nil, text: '/help') }
   end
 
