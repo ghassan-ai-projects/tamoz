@@ -55,7 +55,7 @@ module Tamoz
       def call(method, params, idempotent: false, read_timeout: @timeouts.read_timeout)
         response, body = post(method, params, read_timeout)
         interpret(response, body, method:, idempotent:)
-      rescue Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNRESET, Errno::ETIMEDOUT, JSON::ParserError => e
+      rescue Timeout::Error, SystemCallError, SocketError, IOError, OpenSSL::SSL::SSLError, JSON::ParserError => e
         # A read observed nothing and changed nothing, so it is typed transient
         # and the caller repeats it from unchanged state. A send is the other
         # case entirely: its outcome is unknown and must never be blindly
