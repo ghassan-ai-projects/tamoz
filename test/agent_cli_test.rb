@@ -96,6 +96,61 @@ class AgentCLITest < Minitest::Test
     end
   end
 
+  def test_help_after_a_task_verb_prints_help_and_builds_no_model
+    with_cli_workspace do |workspace, session_dir|
+      built = []
+      out = StringIO.new
+
+      status = run_cli(["ask", "--help"], workspace:, session_dir:, out:, factory: ->(options) { built << options })
+
+      assert_equal 0, status
+      assert_includes out.string, "Usage: tamoz [global-options] [subcommand] [options] [ARGS]"
+      assert_empty built
+    end
+  end
+
+  def test_an_option_after_the_task_is_a_usage_error_not_task_text
+    with_cli_workspace do |workspace, session_dir|
+      built = []
+      err = StringIO.new
+
+      status = run_cli(["ask", "fix", "it", "--json"], workspace:, session_dir:, err:,
+                                                       factory: ->(options) { built << options })
+
+      assert_equal Tamoz::Agent::CLI::USAGE_ERROR, status
+      assert_match(/--json \(options go first/, err.string)
+      assert_empty built
+    end
+  end
+
+  def test_an_option_after_a_one_shot_task_is_a_usage_error_not_task_text
+    built = []
+    err = StringIO.new
+
+    status = Tamoz::Agent::CLI.run(["--model", "model", "inspect", "this", "--json"], out: StringIO.new, err:,
+                                                                                      env: {"OPENAI_API_KEY" => "key"}, model_factory: ->(options) { built << options })
+
+    assert_equal Tamoz::Agent::CLI::USAGE_ERROR, status
+    assert_match(/--json/, err.string)
+    assert_empty built
+  end
+
+  def test_text_after_a_bare_double_dash_is_always_task_text
+    with_cli_workspace do |workspace, session_dir|
+      model = ScriptedModel.new(
+        plan: [plan_for("read_file", {"path" => "note.txt"}, id: "s1")], review: [accepted_review],
+        verify: [{"answer" => "hello", "satisfied" => true, "evidence" => ["note.txt"]}]
+      )
+      File.write(File.join(workspace, "note.txt"), "hello\n")
+
+      run_cli(["ask", "--", "--help", "means", "what"], session: "dashes", workspace:, session_dir:,
+                                                        factory: ->(_options) { model })
+
+      assert_includes model.calls.first.fetch(:prompt), "--help means what"
+      refute_includes model.calls.first.fetch(:prompt), "-- --help"
+    end
+  end
+
   def test_adaptive_routing_is_available_on_the_durable_cli_surface
     with_cli_workspace do |workspace, session_dir|
       File.write(File.join(workspace, "note.txt"), "hello\n")

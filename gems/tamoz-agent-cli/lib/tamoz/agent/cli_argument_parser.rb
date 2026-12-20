@@ -24,10 +24,12 @@ module Tamoz
         # exactly what OptionParser drives here.
         def parse(argv)
           options = default_options
+          marker = argv.index('--')
+          text = marker ? argv.slice!(marker..) : []
           grammar(options).order!(argv)
 
           subcommand = @subcommands.include?(argv.first) ? argv.shift : nil
-          [options, subcommand, argv]
+          [options, subcommand, argv + text]
         end
 
         private

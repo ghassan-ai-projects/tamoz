@@ -91,14 +91,6 @@ module Tamoz
 
       SINGLE_ARG_SUBCOMMANDS = %w[list].freeze
 
-      # `--help` on any of these subcommands prints that subcommand's options
-      # and stops there, without opening a runtime directory it was never
-      # asked to touch.
-      NEEDS_HELP_CATCH = %w[
-        comms channel setup start service queue worker status result backup schedule approve observe trace
-        diagnose explain postmortem mcp
-      ].freeze
-
       THREAD_ID_PATTERN = /\A[A-Za-z0-9_\-.]{1,64}\z/
 
       # What a test may put in place of the real thing: the model factory and the channel registry.
@@ -129,10 +121,8 @@ module Tamoz
         options, subcommand, sub_argv = @parser.parse(argv)
         return 0 if options[:terminal]
 
-        if subcommand
-          dispatch_subcommand(subcommand, options, sub_argv)
-        else
-          run_one_shot(options, sub_argv)
+        catch(:tamoz_subcommand_help) do
+          subcommand ? dispatch_subcommand(subcommand, options, sub_argv) : run_one_shot(options, sub_argv)
         end
       rescue OptionParser::ParseError, ArgumentError => e
         handle_usage_error(e)
@@ -169,8 +159,6 @@ module Tamoz
         end
         arguments = SINGLE_ARG_SUBCOMMANDS.include?(subcommand) ? [options] : [options, argv]
 
-        return catch(:tamoz_subcommand_help) { __send__(handler, *arguments) } if NEEDS_HELP_CATCH.include?(subcommand)
-
         __send__(handler, *arguments)
       end
 
@@ -186,8 +174,7 @@ module Tamoz
 
         @policy.validate_profile_usage(options, 'one-shot')
         @policy.validate_check_config(options)
-        task = argv.join(' ').strip
-        raise OptionParser::MissingArgument, 'TASK' if task.empty?
+        task = control_value!(argv, 'TASK')
 
         OneShot.new(out: @out, err: @err, input: @input, events: @events, models: @models).run(task, options)
       end

@@ -49,6 +49,12 @@ on that thread.
 --json` works without remembering which side of the subcommand the flag belongs
 on. Run `tamoz <subcommand> --help` for a subcommand's own options.
 
+Where the rest of the line is the task (`ask`, `code`, `investigate`,
+`deep-research`, `follow-up`, `redirect` and the one-shot form), options go
+first. A word that starts with `--` after the task has begun is a usage error,
+not task text, and `--help` or `-h` there prints help without starting a turn.
+Text after a bare `--` is always task text: `tamoz ask -- --help means what?`.
+
 ## Interactive subcommands
 
 Work you are watching, against a session directory.
