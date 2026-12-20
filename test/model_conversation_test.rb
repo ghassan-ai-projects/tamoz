@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'test_helper'
+require 'socket'
 
 class ModelConversationTest < Minitest::Test
   MESSAGES = [{ 'role' => 'system', 'content' => 'You are Tamoz.' },
@@ -10,6 +11,7 @@ class ModelConversationTest < Minitest::Test
                              'parameters' => { 'type' => 'object' } } }].freeze
   TOOL_CALL = { 'id' => 'call_1', 'type' => 'function',
                 'function' => { 'name' => 'read_file', 'arguments' => '{"path":"a.rb"}' } }.freeze
+  NAME_NO_SERVER_CAN_BE_ASKED_FOR = "#{'a' * 64}.invalid".freeze
 
   def envelope(message, usage: { 'prompt_tokens' => 100, 'completion_tokens' => 9, 'prompt_cache_hit_tokens' => 64 })
     JSON.generate('choices' => [{ 'message' => message, 'finish_reason' => 'tool_calls' }], 'usage' => usage)
@@ -89,6 +91,43 @@ class ModelConversationTest < Minitest::Test
     assert_equal 'http_failure', error.code
   end
 
+  def test_a_refused_connection_is_a_failed_call_not_an_unknown_outcome
+    port = TCPServer.open('127.0.0.1', 0) { |server| server.addr[1] }
+
+    assert_equal 'transport_failure', never_sent("http://127.0.0.1:#{port}/v1").code
+  end
+
+  def test_a_failed_name_lookup_is_a_failed_call_not_an_unknown_outcome
+    assert_equal 'transport_failure', never_sent("http://#{NAME_NO_SERVER_CAN_BE_ASKED_FOR}/v1").code
+  end
+
+  def test_a_secure_connection_that_times_out_while_opening_is_a_failed_call_not_an_unknown_outcome
+    TCPServer.open('127.0.0.1', 0) do |server|
+      assert_equal 'transport_failure', never_sent("https://127.0.0.1:#{server.addr[1]}/v1").code
+    end
+  end
+
+  def test_a_sent_request_that_is_never_answered_stays_an_unknown_outcome
+    with_received_request(hang_up: false) do |wired, received|
+      assert_raises(Tamoz::EffectUnknownError) { wired.converse(stage: :work, messages: MESSAGES) }
+      assert_equal wired.build_conversation(messages: MESSAGES), received.pop(timeout: 2)
+    end
+  end
+
+  def test_a_connection_dropped_after_the_request_was_sent_stays_an_unknown_outcome
+    with_received_request(hang_up: true) do |wired, received|
+      assert_raises(Tamoz::EffectUnknownError) { wired.converse(stage: :work, messages: MESSAGES) }
+      assert_equal wired.build_conversation(messages: MESSAGES), received.pop(timeout: 2)
+    end
+  end
+
+  def test_a_connection_reset_after_the_request_was_sent_stays_an_unknown_outcome
+    with_received_request(hang_up: true, reset: true) do |wired, received|
+      assert_raises(Tamoz::EffectUnknownError) { wired.converse(stage: :work, messages: MESSAGES) }
+      assert_equal wired.build_conversation(messages: MESSAGES), received.pop(timeout: 2)
+    end
+  end
+
   def test_projection_round_trips_and_binds_the_request_digest
     replay = replaying(envelope({ 'role' => 'assistant', 'content' => 'done' }))
     response = replay.converse(stage: :work, messages: MESSAGES)
@@ -133,5 +172,36 @@ class ModelConversationTest < Minitest::Test
     Class.new(Tamoz::Agent::EpisodeModelTransport) do
       define_method(:post_completion_request) { |_body, **| http }
     end.new(endpoint: 'https://example.test/v1', model: 'deepseek-chat', provider: 'deepseek', api_key: 'k')
+  end
+
+  def wired_to(endpoint)
+    Tamoz::Agent::EpisodeModelTransport.new(endpoint:, model: 'deepseek-chat', provider: 'deepseek',
+                                            timeout_seconds: 0.05)
+  end
+
+  def never_sent(endpoint)
+    assert_raises(Tamoz::Agent::ModelCallError) { wired_to(endpoint).converse(stage: :work, messages: MESSAGES) }
+  end
+
+  def with_received_request(hang_up:, reset: false)
+    server = TCPServer.new('127.0.0.1', 0)
+    received = Queue.new
+    finished = Queue.new
+    thread = Thread.new { receive_once(server, received, hang_up ? nil : finished, reset:) }
+    yield wired_to("http://127.0.0.1:#{server.addr[1]}/v1"), received
+  ensure
+    finished << true
+    thread&.join(2)
+    server&.close
+  end
+
+  def receive_once(server, received, finished, reset:)
+    socket = server.accept
+    head = +''
+    head << socket.gets until head.end_with?("\r\n\r\n")
+    received << socket.read(head[/content-length: (\d+)/i, 1].to_i)
+    finished&.pop
+    socket.setsockopt(:SOCKET, :LINGER, [1, 0].pack('ii')) if reset
+    socket.close
   end
 end
