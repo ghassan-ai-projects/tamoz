@@ -197,6 +197,22 @@ class McpInvocationTest < Minitest::Test
     supervisor&.close
   end
 
+  def test_many_small_text_blocks_cannot_push_the_text_past_the_output_budget
+    _config, snapshot, supervisor = setup_environment(budgets: Budgets.new(max_output_bytes: 512))
+    descriptor = descriptor_for(snapshot, "echo_constant", effect_class: :read_only)
+    blocks = Array.new(200) { { "type" => "text", "text" => "a" } }
+    fake = FakeMrtrClient.new(responses: [{ "result" => { "content" => blocks } }])
+
+    outcome = Invocation.call(descriptor, { "value" => "x" }, snapshot: snapshot, supervisor: supervisor,
+                              client_factory: ->(_sup) { fake })
+
+    assert_operator outcome.observation.text.bytesize, :<=, 512
+    assert outcome.observation.truncated
+    assert_predicate outcome.observation.text, :valid_encoding?
+  ensure
+    supervisor&.close
+  end
+
   # --- argument validation: no I/O on repairable failures ---------------------
 
   def test_unknown_property_is_rejected_with_no_io
