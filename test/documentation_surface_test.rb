@@ -39,9 +39,10 @@ class DocumentationSurfaceTest < Minitest::Test
     assert_equal real_subcommands.sort, listed.sort
   end
 
-  # The first word of every table row that starts with a lowercase word is a subcommand.
+  FIRST_WORD_OF_A_ROW_THAT_STARTS_LOWERCASE = /^\| `([a-z][a-z-]*)[ `]/
+
   def test_the_cli_reference_documents_exactly_the_real_subcommands
-    documented = text(CLI_REFERENCE).scan(/^\| `([a-z][a-z-]*)[ `]/).flatten.uniq
+    documented = text(CLI_REFERENCE).scan(FIRST_WORD_OF_A_ROW_THAT_STARTS_LOWERCASE).flatten.uniq
 
     assert_equal real_subcommands.sort, documented.sort
   end
