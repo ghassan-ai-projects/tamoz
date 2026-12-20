@@ -51,7 +51,7 @@ module Tamoz
         lines = content.lines
         first = within_file(arguments.fetch('offset', 1), lines.length)
         window = line_window(lines, first, arguments.fetch('limit', MAX_RANGE_LINES))
-        shown = bounded(numbered(window, first))
+        shown = bounded(window, first)
         [*range_header(arguments.fetch('path'), content, first, shown.length), *shown,
          *truncation(shown, window, first, lines)].join("\n")
       end
@@ -129,9 +129,13 @@ module Tamoz
         ["... continue with offset #{first + shown.length}"]
       end
 
-      def bounded(lines)
+      def bounded(window, first)
         used = 0
-        lines.take_while { |line| (used += line.bytesize + 1) <= MAX_RANGE_BYTES }
+        shown = numbered(window, first).take_while { |line| (used += line.bytesize + 1) <= MAX_RANGE_BYTES }
+        return shown unless shown.empty? && window.any?
+
+        raise ToolArgumentError,
+              "line #{first} is longer than #{MAX_RANGE_BYTES} bytes and cannot be read; skip it with a later offset"
       end
 
       def numbered(lines, first) = lines.each_with_index.map { |line, index| "#{first + index}\t#{line.chomp}" }
