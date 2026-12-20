@@ -427,7 +427,7 @@ module Tamoz
 
       def control_value!(argv, label)
         words = argv.take_while { |word| word != '--' }
-        print_help if %w[-h --help].include?(words.find { |word| word.start_with?('--') || word == '-h' })
+        print_help if %w[-h --help].include?(words.first)
         option = words.find { |word| @parser.option?(word) }
         if option
           raise OptionParser::InvalidOption,

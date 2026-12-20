@@ -154,6 +154,10 @@ class AgentCLITest < Minitest::Test
     assert_equal "--force is ignored, why", task_the_model_saw(["ask", "--force is ignored, why"])
   end
 
+  def test_a_help_flag_inside_the_task_is_task_text
+    assert_equal "what does df -h show", task_the_model_saw(%w[ask what does df -h show])
+  end
+
   def test_text_after_a_bare_double_dash_is_always_task_text
     assert_equal "--help means what", task_the_model_saw(%w[ask -- --help means what])
   end
