@@ -66,6 +66,7 @@ Work you are watching, against a session directory.
 | `investigate` | Start a read-only investigation turn in the work loop: the operator's probes (`sources.probes`), then a findings report whose every finding cites a probe that answered; proposals are not executed; refuses `--allow-changes`. See [the investigation guide](../guides/investigation.md) | `TASK` (positional), `--json` |
 | `deep-research` | Start a read-only deep-research turn: the research plan is shown and answered (go, changes, or stop) before any search; research subagents search and read pages through `sources.websearch`; the cited report and its run folder are saved under the workspace's `research/`; refuses `--allow-changes`. See [the deep-research guide](../guides/deep-research.md) | `QUESTION` (positional), `--json` |
 | `probes` | Validate and list the operator's probe catalog without starting any MCP server | `--json` |
+| `skills` | `list`, `show NAME`, `check` (against the authoring bar) and `path NAME` read the skills that `--skills DIR` and `--bundled-skills` load; `new NAME` scaffolds a skill, `create NAME` drafts one from a verified thread, `promote CANDIDATE_DIR` installs a staged candidate on a named person's approval. See [the operator guide](../guides/agent-operator.md) | `--skills DIR`, `--bundled-skills`, `--dir DIR` (new), `--from-session THREAD` (create), `--approver NAME` (promote) |
 | `memory` | `list [QUERY]`, `show ID`, `forget ID`, `consolidate`: the operator's view of durable memory in the runtime database (`<runtime-dir>/runtime.sqlite3`), shared with every channel the worker serves, scoped to `--root` when given and otherwise to the runtime's workspace (needs `sources.memory` enabled in the runtime config) | `--runtime-dir`, `--root` |
 | `resume` | Answer the approvals or questions a paused thread is waiting on | `THREAD`, `--answer ANSWER`, `--approval-profile NAME`, `--recover` |
 | `continue` | Drive a paused thread forward without new input | `THREAD` |
@@ -75,6 +76,12 @@ Work you are watching, against a session directory.
 | `redirect` | Replace the goal of an in-flight turn | `THREAD NEW-TASK` |
 | `cancel` | Route a thread to a terminal cancellation | `THREAD`, `--force` |
 | `resolve` | Record a human decision about an `:unknown` effect | `THREAD EFFECT_KEY {succeeded\|failed\|abandoned}` |
+| `reset` | Clear a thread's episode context; audit history stays | `THREAD` |
+| `compact` | Summarize and pin the transcript behind verified digests | `THREAD` |
+| `usage` | Show the thread's budget and accounting projection | `THREAD` |
+| `context` | Show which layers make up the model-visible frame | `THREAD` |
+| `think` | Set the per-thread reasoning depth | `THREAD` {`low`\|`medium`\|`high`} |
+| `verbose` | Set the per-thread answer verbosity | `THREAD` {`quiet`\|`normal`\|`detailed`} |
 | `profile` | Manage trusted profiles | verbs below |
 
 `resume` answers the pending interrupts of ONE thread; each approval is
@@ -121,7 +128,7 @@ Work an operator runs against the runtime directory.
 | `postmortem` | Write `postmortem-<ms>.md` and `.json` for a window | `--title TEXT`, `--out DIR`, `--since`, `--analysis FILE`, `--json` |
 | `mcp` | Run Tamoz's read-only stdio MCP server (`observe_diagnose`, `observe_timeline`, `observe_explain_turn`) for investigation probes | |
 | `comms` | The channel surface | verbs below |
-| `config` | Explicit configuration migration | `migrate` |
+| `improve` | Mine an operator trajectory corpus for one candidate heuristic (generation only; never promotes); `improve promote` records a vetted candidate on a human approval | `--corpus DIR`, `--principal ID`, `--json`; promote: `--bundle FILE`, `--approval human:<actor>`, `--actor ID` |
 
 ### Chat commands (sent in Telegram)
 
@@ -189,11 +196,6 @@ outcome as JSON. `comms doctor` checks runtime permissions, then for each
 surface its adapter, its channel kind's own checks (Telegram: token, bot id,
 webhook; talk: token file, port) and the poller lease — each failure named,
 exit 1.
-
-### Config verbs
-
-| Verb | Purpose |
-|---|---|
 
 ## Exit codes
 

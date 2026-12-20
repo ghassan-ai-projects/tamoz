@@ -59,9 +59,10 @@ module Tamoz
                      tamoz [options] TASK
 
               Interactive:  ask, code, investigate, deep-research, resume, continue, list, show,
-                            follow-up, redirect, cancel, resolve, profile, probes
-              Unattended:   setup, channel, start, service, queue, worker, status, schedule, approve, observe,
-                            trace, improve
+                            follow-up, redirect, cancel, resolve, reset, compact, usage, context,
+                            think, verbose, profile, probes, skills, memory
+              Unattended:   setup, channel, start, service, queue, worker, status, result, backup,
+                            schedule, approve, observe, trace, comms, improve
               Self-diagnosis: diagnose, explain, postmortem
               MCP server:   mcp
 
