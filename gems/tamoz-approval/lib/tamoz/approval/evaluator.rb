@@ -130,6 +130,8 @@ module Tamoz
       end
 
       def target_root(request)
+        return nil unless request.workspace_root
+
         # Every presented target folds into the key: one approval must cover
         # exactly the paths the human saw, so a second, unseen target forces
         # a fresh ask.
@@ -137,7 +139,7 @@ module Tamoz
       end
 
       def path_root(target, workspace_root)
-        component = workspace_root ? target.delete_prefix("#{workspace_root}/") : target
+        component = target.delete_prefix("#{workspace_root}/")
         component = component.delete_prefix('/') while component.start_with?('/')
         component.split('/').first
       end
