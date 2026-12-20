@@ -25,7 +25,7 @@ or high finding and all three approve, and the loop log's last iteration changed
 |---|---|---|
 | 1.1 | Which seam does this extend? | `AGENTS.md`; `.agent/rules/*` as the home for detail; `test/` for one guard |
 | 1.2 | What already does part of this? | `documentation_tree_test` checks links, but its `ROOT_MD` omits `AGENTS.md` by design: that test also bans internal paths in public docs |
-| 1.3 | Blast radius | Read by `tamoz code --guidance` (`Harness::Instructions`, cut at 16,384 bytes) and by every agent; cited by `quality-bar-template.md` E3/F4, ADR-052, `domain_loader.rb`, `benchmark_families.rb`; none depends on a section name |
+| 1.3 | Blast radius | Read by `tamoz --guidance FILE code` (`Harness::Instructions`, cut at 16,384 bytes) and by every agent; cited by `quality-bar-template.md` E3/F4, ADR-052, `domain_loader.rb`, `benchmark_families.rb`; none depends on a section name |
 | 1.4 | Baseline, known-red | `set_baseline` pinned on this branch; known-red below |
 
 ## Anthropic's guidance applied (read 2026-11-04)

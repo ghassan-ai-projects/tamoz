@@ -192,7 +192,7 @@ answers most of Q1 and Q4. It is L1, done properly.
 **The stream plane is complete and bounded.** `Tamoz::StreamPart`, `StreamSink` and
 `Graph::StreamEmitter` deliver a bounded, cancellable projection of one run, with the
 type table in [`design-v0.1/CORE_DESIGN.md`](design-v0.1/CORE_DESIGN.md) §3 and the
-backpressure rules of invariant 15. `tamoz ask --json` renders these parts
+backpressure rules of invariant 15. `tamoz --json ask` renders these parts
 ([`cli.rb:326`](../gems/tamoz-agent-cli/lib/tamoz/agent/cli.rb)).
 
 **The instrumentation seam exists and is carefully built.**

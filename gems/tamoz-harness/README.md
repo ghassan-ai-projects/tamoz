@@ -19,4 +19,4 @@ The coding-harness protocol for Tamoz work loops (see `docs/coding-harness/`).
   against the fixed surface, budgets and the repeat guard, the finish contract, the
   handoff note, and the frozen request header.
 
-It depends on `tamoz-context-engine` and `tamoz-core` only.
+It depends on `tamoz-context-engine`, `tamoz-core` and `json_schemer` only.

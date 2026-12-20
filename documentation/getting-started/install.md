@@ -15,16 +15,16 @@ must exist, and the gem list must match what the repository actually packages.
 
 | Requirement | Value |
 |---|---|
-| Ruby | `>= 3.3, < 5.0` (the repository pins `3.3.11` in `.ruby-version`) |
+| Ruby | `>= 3.3, < 5.0` as declared by the gemspecs and the `Gemfile`; the repository pins `3.3.11` in `.ruby-version`, and CI runs only that version |
 | Bundler | the version in `Gemfile.lock`'s `BUNDLED WITH` |
 | SQLite | via the `sqlite3` gem (`~> 2.9`); no server to run |
 | Model access | the explicit provider matrix in [model-providers.md](../reference/model-providers.md) |
 | Locale | either a UTF-8 locale or `LC_ALL=C` — both are gated by local `rake ci_full` runs, not in CI |
 
 The documented commands assume `rbenv exec` (the repository pins Ruby `3.3.11`
-in `.ruby-version`); any Ruby `>= 3.3, < 5.0` with Bundler works, but the
-system Ruby on macOS (/usr/bin/ruby) is too old — install and use a
-version-managed Ruby such as rbenv before running anything below.
+in `.ruby-version`). The system Ruby on macOS (/usr/bin/ruby) is too old —
+install and use a version-managed Ruby such as rbenv before running anything
+below.
 
 ## From the repository
 
@@ -56,7 +56,7 @@ named example task in a clean subprocess.
 | `tamoz-core` | Shared values, context, secrets, codec | stdlib, Zeitwerk |
 | `tamoz-cancellation` | Cancellation token, signal trap, process-group primitives, interruptible sleep | `tamoz-core` |
 | `tamoz-concurrency` | Bounded pools, stream sink, event stream, drain base class | `tamoz-cancellation`, `tamoz-core` |
-| `tamoz-graph` | Deterministic graph execution and durability contracts | `tamoz-core`, `tamoz-cancellation`, `tamoz-concurrency` |
+| `tamoz-graph` | Deterministic graph execution and durability contracts | `tamoz-core`, `tamoz-cancellation`, `tamoz-concurrency`, Zeitwerk |
 | `tamoz-scheduler` | Schedule/occurrence values and the store contract | `tamoz-core` |
 | `tamoz-stream` | Channels, envelopes, Situations, action boundary | `tamoz-core`, `tamoz-cancellation`, gRPC, protobuf |
 | `tamoz-comms` | Channel values, admission policy, rendering, transport and store contracts | `tamoz-core` |
@@ -70,11 +70,11 @@ named example task in a clean subprocess.
 | `tamoz-skills` | Portable Agent Skills: the inert compiler, the catalog, content-addressed identity | `tamoz-core` |
 | `tamoz-tools` | The workspace toolbox and the skill tools | `tamoz-core`, `tamoz-cancellation`, `tamoz-skills` |
 | `tamoz-context-engine` | Context-window management for agent loops: frozen request header, append-only surface, spill, pruner, compaction, cache accounting | `tamoz-core` |
-| `tamoz-harness` | The coding-harness protocol: prompt pack, persona and preferences, project guidance, living plan, tool-call parsing, loop budgets, finish contract | `tamoz-context-engine`, `tamoz-core` |
+| `tamoz-harness` | The coding-harness protocol: prompt pack, persona and preferences, project guidance, living plan, tool-call parsing, loop budgets, finish contract | `tamoz-context-engine`, `tamoz-core`, json_schemer |
 | `tamoz-research` | The rules of a deep-research run: plans, waves, cited sources checked against the pages read, the ledger and stop rule, the report and run folder | `tamoz-core` |
-| `tamoz-mcp` | Governed MCP client/host | `tamoz-core`, `tamoz-cancellation`, the official MCP SDK |
-| `tamoz-mcp-websearch` | Governed operator-side websearch egress adapter | `tamoz-mcp`, `tamoz-core` |
-| `tamoz-agent-kernel` | The deliberation substrate: records, receipts, plan/review/execute/verify engine, effect seam, request routes and projections | `tamoz-core`, `tamoz-tools` |
+| `tamoz-mcp` | Governed MCP client/host | `tamoz-core`, `tamoz-cancellation`, the official MCP SDK, faraday |
+| `tamoz-mcp-websearch` | Governed operator-side websearch egress adapter | `tamoz-mcp`, `tamoz-core`, nokogiri |
+| `tamoz-agent-kernel` | The deliberation substrate: records, receipts, plan/review/execute/verify engine, effect seam, request routes and projections | `tamoz-core`, `tamoz-tools`, net-http |
 | `tamoz-agent-capabilities` | The sealed capability catalog: bindings over toolbox/skills/MCP/browser/database sources, child-task dispatch | `tamoz-agent-kernel`, `tamoz-core`, `tamoz-mcp`, `tamoz-tools` |
 | `tamoz-agent-memory` | The durable memory vertical: `Memory::Engine`, admission/retrieval/consolidation/lifecycle, wisdom, behavior transitions | `tamoz-agent-kernel`, `tamoz-core`, `tamoz-sqlite`, `tamoz-tools` |
 | `tamoz-agent-healing` | Bounded self-healing: typed failure model, classification, rules, reviewed remediation protocol | `tamoz-agent-kernel`, `tamoz-tools`, `tamoz-core` |
@@ -84,7 +84,7 @@ named example task in a clean subprocess.
 | `tamoz-agent-cli` | The `tamoz` executable: worker/schedule/profile/session/comms command groups over the runtime | `tamoz-agent`, `tamoz-agent-session`, `tamoz-agent-capabilities`, `tamoz-comms-gateway`, `tamoz-research`, `tamoz-skills`, `tamoz-cancellation`, `tamoz-concurrency` |
 | `tamoz-agent` | The deliberative agent runtime (library) | `tamoz-agent-session`, `tamoz-agent-improvement`, `tamoz-agent-healing`, `tamoz-agent-profile`, `tamoz-agent-capabilities`, `tamoz-agent-memory`, `tamoz-agent-kernel`, `tamoz-cancellation`, `tamoz-concurrency`, `tamoz-skills`, `tamoz-tools`, `tamoz-graph`, `tamoz-sqlite`, `tamoz-comms`, `tamoz-approval`, `tamoz-observability` |
 | `tamoz-evals` | Artifact schemas, canonical digests, verification and release evidence | `tamoz-core` (development/release only) |
-| `tamoz-evals-runner` | Evaluation harnesses, scorecards, treatments and benchmarks with explicit external inputs | `tamoz-evals`, selected runtime gems |
+| `tamoz-evals-runner` | Evaluation harnesses, scorecards, treatments and benchmarks with explicit external inputs | `tamoz-agent`, `tamoz-agent-capabilities`, `tamoz-agent-cli`, `tamoz-agent-healing`, `tamoz-agent-improvement`, `tamoz-agent-kernel`, `tamoz-agent-memory`, `tamoz-agent-profile`, `tamoz-agent-session`, `tamoz-comms`, `tamoz-core`, `tamoz-evals`, `tamoz-graph`, `tamoz-mcp`, `tamoz-sqlite`, `tamoz-tools`, base64 |
 
 `tamoz-evals` is the verifier-only development/release gem. The
 `tamoz-evals-runner` gem owns scorecards, treatments, and benchmarks and accepts
