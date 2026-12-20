@@ -150,7 +150,7 @@ class AgentCLITest < Minitest::Test
     assert_empty built
   end
 
-  def task_the_model_saw(argv)
+  def task_the_model_saw(argv, session: "words")
     with_cli_workspace do |workspace, session_dir|
       model = ScriptedModel.new(
         plan: [plan_for("read_file", {"path" => "note.txt"}, id: "s1")], review: [accepted_review],
@@ -158,7 +158,7 @@ class AgentCLITest < Minitest::Test
       )
       File.write(File.join(workspace, "note.txt"), "hello\n")
 
-      run_cli(argv, session: "words", workspace:, session_dir:, factory: ->(_options) { model })
+      run_cli(argv, session:, workspace:, session_dir:, factory: ->(_options) { model })
 
       model.calls.first && JSON.parse(model.calls.first.fetch(:prompt)).fetch("task")
     end
@@ -175,6 +175,10 @@ class AgentCLITest < Minitest::Test
 
   def test_text_after_a_bare_double_dash_is_always_task_text
     assert_equal "--help means what", task_the_model_saw(%w[ask -- --help means what])
+  end
+
+  def test_text_after_a_bare_double_dash_with_no_verb_is_task_text
+    assert_equal "--help means what", task_the_model_saw(%w[-- --help means what], session: nil)
   end
 
   def test_adaptive_routing_is_available_on_the_durable_cli_surface
