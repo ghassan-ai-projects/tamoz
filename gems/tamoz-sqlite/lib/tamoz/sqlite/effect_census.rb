@@ -21,7 +21,7 @@ module Tamoz
                    )),
                e.request_id
         FROM tamoz_effects AS e
-        ORDER BY e.created_at_ms ASC, e.effect_key ASC
+        ORDER BY e.created_at_ms DESC, e.effect_key DESC
         LIMIT ?
       SQL
 
@@ -37,7 +37,7 @@ module Tamoz
         rows = @adapter.__send__(:read, operation: 'effect.census') do |tx|
           tx.rows('effect.census.select', SELECT_SQL, [bounded])
         end
-        rows.map { |row| census_entry(row) }.freeze
+        rows.reverse.map { |row| census_entry(row) }.freeze
       end
 
       private

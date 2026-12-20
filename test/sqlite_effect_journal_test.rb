@@ -151,6 +151,26 @@ class SQLiteEffectJournalTest < Minitest::Test
     end
   end
 
+  def test_effect_census_keeps_the_newest_effects_when_the_limit_cuts_and_lists_them_oldest_first
+    with_effect_store do |adapter, _app, store, execution_id|
+      keys = nil
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.census",
+        ttl: store.writer_ttl
+      ) do |writer|
+        keys = %w[task.oldest task.middle task.newest].map do |task_id|
+          prepare_effect(writer.effects, execution_id:, task_id:, safety: :idempotent).record.key
+        end
+      end
+      keys.each_with_index { |key, index| set_effect_created_at(adapter.path, key, 1_000 + index) }
+
+      assert_equal(keys, store.effect_census.map { |row| row.fetch(:effect_key) })
+      assert_equal(keys.last(2), store.effect_census(limit: 2).map { |row| row.fetch(:effect_key) })
+    end
+  end
+
   def test_repeating_an_identical_non_ascii_receipt_is_idempotent
     receipts = {
       "task.utf8.result" => {status: :succeeded, result: {"reply" => "résumé — “quoted” ✅"}},
@@ -651,6 +671,16 @@ class SQLiteEffectJournalTest < Minitest::Test
       yield adapter, app, app.checkpointer, request.execution_id
       adapter.close
     end
+  end
+
+  def set_effect_created_at(path, effect_key, created_at_ms)
+    database = SQLite3::Database.new(path)
+    database.execute(
+      "UPDATE tamoz_effects SET created_at_ms = ? WHERE effect_key = ?",
+      [created_at_ms, effect_key]
+    )
+  ensure
+    database&.close
   end
 
   def base_definition
