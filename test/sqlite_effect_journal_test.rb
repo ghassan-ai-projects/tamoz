@@ -151,6 +151,33 @@ class SQLiteEffectJournalTest < Minitest::Test
     end
   end
 
+  def test_repeating_an_identical_non_ascii_receipt_is_idempotent
+    receipts = {
+      "task.utf8.result" => {status: :succeeded, result: {"reply" => "résumé — “quoted” ✅"}},
+      "task.utf8.error" => {status: :failed, error: {"message" => "délai dépassé — réessayez"}}
+    }
+    with_effect_store do |_adapter, _app, store, execution_id|
+      store.open_writer(
+        thread_id: "thread.effects",
+        namespace: [],
+        owner_id: "owner.effect",
+        ttl: store.writer_ttl
+      ) do |writer|
+        receipts.each do |task_id, receipt|
+          decision = prepare_effect(writer.effects, execution_id:, task_id:, safety: :idempotent)
+          attempt = {key: decision.record.key, attempt_token: decision.attempt_token}
+          writer.effects.start(**attempt)
+          completed = writer.effects.complete(**attempt, **receipt)
+
+          assert_equal completed, writer.effects.complete(**attempt, **receipt)
+          assert_raises(Tamoz::CheckpointConflictError) do
+            writer.effects.complete(**attempt, status: receipt.fetch(:status), result: {"reply" => "résumé"})
+          end
+        end
+      end
+    end
+  end
+
   def test_effect_start_requires_current_graph_fence_but_late_receipt_does_not
     with_effect_store do |_adapter, _app, store, execution_id|
       old_effects = nil
