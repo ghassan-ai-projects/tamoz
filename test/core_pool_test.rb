@@ -175,6 +175,34 @@ class CorePoolTest < Minitest::Test
     wait_until { tamoz_pool_threads.empty? } if release
   end
 
+  def test_stuck_worker_is_uncounted_and_the_circuit_closes_once_its_thread_finishes
+    token = Tamoz::CancellationToken.new
+    started = Queue.new
+    release = Queue.new
+    pool = Tamoz::Pool.for(:threads, size: 1, queue_capacity: 1, cancellation_grace: 0.01, stuck_worker_limit: 1)
+    canceller = Thread.new do
+      started.pop
+      token.cancel!("shutdown")
+    end
+    results = pool.map([1], cancellation: token) do
+      started << true
+      release.pop
+      :late
+    end
+
+    assert_instance_of Tamoz::TaskResult::Stuck, results.first
+    assert pool.circuit_open?
+    release << true
+    wait_until { tamoz_pool_threads.empty? }
+
+    assert_equal 0, pool.stuck_workers
+    refute_predicate pool, :circuit_open?
+    assert_instance_of Tamoz::TaskResult::Succeeded, pool.map([2]) { _1 }.first
+  ensure
+    release&.push(true)
+    canceller&.join(0.5)
+  end
+
   def test_task_count_and_pool_configuration_are_bounded
     pool = Tamoz::Pool.for(:inline, max_tasks: 2)
 

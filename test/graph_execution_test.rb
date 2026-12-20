@@ -454,7 +454,6 @@ class GraphExecutionTest < Minitest::Test
     cancellation.cancel!("test_circuit")
     runner.join(2)
     result = result_queue.pop
-    pool_size.times { release << true }
 
     assert result.cancelled?
     assert_equal pool_size, calls
