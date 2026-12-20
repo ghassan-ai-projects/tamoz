@@ -45,6 +45,26 @@ class ApprovalEngineTest < Minitest::Test
     end
   end
 
+  def test_relative_target_resolves_against_the_workspace_not_the_process_folder
+    eng = build_engine
+    Dir.mktmpdir do |workspace|
+      File.write(File.join(workspace, '.env'), 'x')
+      File.symlink('.env', File.join(workspace, 'link.txt'))
+      Dir.mktmpdir do |elsewhere|
+        File.write(File.join(elsewhere, 'only-here.txt'), 'x')
+        Dir.chdir(elsewhere) do
+          link = eng.build_request(tool: 'read_file', argv: [], targets: ['link.txt'], effect_class: :bounded,
+                                   session_id: 's1', workspace_root: workspace)
+          assert_equal :deny, eng.decide(link).verdict
+
+          absent = eng.build_request(tool: 'read_file', argv: [], targets: ['only-here.txt'], effect_class: :bounded,
+                                     session_id: 's1', workspace_root: workspace)
+          assert_equal [File.join(workspace, 'only-here.txt')], absent.targets
+        end
+      end
+    end
+  end
+
   def test_dangling_symlink_canonicalizes_without_crashing
     eng = build_engine
     Dir.mktmpdir do |dir|
