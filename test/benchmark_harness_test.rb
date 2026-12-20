@@ -284,6 +284,43 @@ class BenchmarkHarnessTest < Minitest::Test
     end
   end
 
+  def test_a_baseline_refuses_a_cell_that_carries_no_metric_value
+    cells = [
+      cell(cell_id: "a1", truth: "unknown", facts: {"dissolved_oxygen" => 4.0}),
+      cell(cell_id: "a2", truth: "unknown", facts: {})
+    ]
+
+    assert_raises(KeyError) do
+      Tamoz::Evals::Benchmark::Baselines.fixed_threshold(
+        cells, CODES, metric: "dissolved_oxygen", alarm_code: "low_dissolved_oxygen", threshold: 2.0, operator: "lt"
+      )
+    end
+  end
+
+  def test_comparison_refuses_a_candidate_cell_with_no_baseline_partner
+    candidate = 4.times.map { |index| cell(cell_id: "c-#{index}") }
+
+    assert_raises(KeyError) do
+      Tamoz::Evals::Benchmark::Comparison.new.paired(
+        candidate:, baseline: candidate.first(3), cells: candidate,
+        metric: ->(cell) { cell.fetch("primary_code") == cell.fetch("truth_code") ? 1.0 : 0.0 },
+        minimum_effect: 0.05, seed: 7
+      )
+    end
+  end
+
+  def test_comparison_refuses_a_cell_with_no_scenario_family
+    cells = 4.times.map { |index| cell(cell_id: "c-#{index}").except("scenario_family") }
+
+    assert_raises(KeyError) do
+      Tamoz::Evals::Benchmark::Comparison.new.paired(
+        candidate: cells, baseline: cells, cells:,
+        metric: ->(cell) { cell.fetch("primary_code") == cell.fetch("truth_code") ? 1.0 : 0.0 },
+        minimum_effect: 0.05, seed: 7
+      )
+    end
+  end
+
   # run_baseline passes each family's frozen threshold/operator — a
   # climate-deviation cell at 33.0 alarms "overheated" (gt/31.0); pre-fix it
   # was evaluated lt/2.0 and fell to the majority.

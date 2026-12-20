@@ -232,7 +232,7 @@ class BenchmarkControlsTest < Minitest::Test
        "probabilities" => {"low_dissolved_oxygen" => 0.8}, "evidence_refs" => [],
        "valid_evidence_ids" => [], "intent_risk_classes" => [],
        "first_observable_at" => "2026-08-15T00:10:00Z", "decision_at" => "2026-08-15T00:05:00Z",
-       "facts" => {}, "gold_risk_class" => nil, "tokens" => 0, "tool_bytes" => 0}
+       "facts" => {"dissolved_oxygen" => 1.2}, "gold_risk_class" => nil, "tokens" => 0, "tool_bytes" => 0}
     ]
     report = Tamoz::Evals::Benchmark::Report.build(
       protocol:, cells:, model_identity: "local-model",
