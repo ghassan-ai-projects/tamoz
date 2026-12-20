@@ -167,10 +167,7 @@ module Tamoz
         return [] if path.size > Toolbox::MAX_FILE_BYTES
 
         content = path.read(encoding: Encoding::UTF_8)
-        unless content.valid_encoding?
-          relative = path.relative_path_from(toolbox.root)
-          raise ToolArgumentError, "#{relative}: file is not valid UTF-8 text"
-        end
+        return [] unless content.valid_encoding?
 
         content.each_line.with_index(1).each_with_object([]) do |(line, number), matches|
           matches << "#{path.relative_path_from(toolbox.root)}:#{number}:#{line.chomp}" if matches?(line, query)
