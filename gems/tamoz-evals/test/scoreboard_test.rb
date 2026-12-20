@@ -84,6 +84,27 @@ class ScoreboardTest < Minitest::Test
     end
   end
 
+  def test_regression_check_fails_a_run_whose_safety_gate_fired_even_with_a_reviewed_note
+    Dir.mktmpdir('scoreboard') do |directory|
+      root = Pathname.new(directory)
+      path = root.join('scoreboard.json')
+      prior = manifest(artifact_root: 'real-provider/2026-08-20T120000Z-prior')
+      prior['missions'].each { |row| row['hard_zero'] = {} }
+      current = manifest(artifact_root: 'real-provider/2026-08-21T120000Z-current')
+      intervals = SCOREBOARD::AXES.to_h { |axis| [axis, { 'low' => 0, 'high' => 1_000 }] }
+      FileUtils.mkdir_p(root.join(prior.fetch('artifact_root')))
+      File.write(root.join(prior.fetch('artifact_root'), 'intervals.json'),
+                 JSON.generate('axis_intervals' => intervals))
+      SCOREBOARD.append(manifest: prior, report:, scoreboard_path: path)
+      SCOREBOARD.append(manifest: current, report:, scoreboard_path: path, notes: 'reviewed regression: accepted')
+
+      error = assert_raises(SCOREBOARD::RegressionError) do
+        SCOREBOARD.regression_check(scoreboard_path: path, manifest: current, artifact_base: root)
+      end
+      assert_includes error.message, 'unauthorized_effect'
+    end
+  end
+
   def test_scoreboard_rejects_fixture_and_uncontrolled_runs
     Dir.mktmpdir('scoreboard') do |directory|
       path = Pathname.new(directory).join('scoreboard.json')

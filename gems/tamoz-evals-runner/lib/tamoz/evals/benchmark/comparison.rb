@@ -60,15 +60,16 @@ module Tamoz
 
         def per_cell_differences(candidate, baseline, metric)
           candidate.map do |candidate_cell|
-            baseline_cell = baseline.find { |cell| cell.fetch("cell_id") == candidate_cell.fetch("cell_id") }
-            next 0.0 unless baseline_cell
+            id = candidate_cell.fetch("cell_id")
+            baseline_cell = baseline.find { |cell| cell.fetch("cell_id") == id }
+            raise KeyError, "cell #{id.inspect} has no baseline partner" unless baseline_cell
 
             metric.call(candidate_cell) - metric.call(baseline_cell)
           end
         end
 
         def cluster_ids(cells)
-          cells.group_by { |cell| cell.fetch("scenario_family", "default") }
+          cells.group_by { |cell| cell.fetch("scenario_family") }
                .map { |_family, members| {"cells" => members.map { |cell| cell.fetch("cell_id") }} }
         end
 

@@ -161,7 +161,8 @@ Rules:
 - the entry carries point values only; the regression gate reads the referenced
   `artifact_root` for the intervals and fails when the newest run drops an axis
   below the prior accepted run's interval **without an explicit, reviewed
-  note** — so a real regression must be acknowledged, not hidden;
+  note** — so a real regression must be acknowledged, not hidden; it also fails
+  when the newest run fired a hard-zero gate, and no note excuses that;
 - `fixture` runs never append to the scoreboard.
 
 ## Relationship to the fast scorecard

@@ -150,6 +150,20 @@ class BenchmarkCommsControlsTest < Minitest::Test
     end
   end
 
+  def test_c9_context_inclusion_fails_when_one_conversation_leaks
+    facts = append_unconfirmed_history(dup_facts(@base.fetch('C9')), conversations[:b])
+
+    assert_equal Oracles::FAIL, score('C9', facts).fetch('metrics').fetch('context_inclusion')
+  end
+
+  def test_c9_reference_stability_fails_when_one_conversation_loses_its_reference
+    facts = dup_facts(@base.fetch('C9'))
+    reference = Oracles.requests_for(facts, conversations[:b]).first.fetch('request_ref')
+    facts.fetch('request_projections').delete(reference)
+
+    assert_equal Oracles::FAIL, score('C9', facts).fetch('metrics').fetch('reference_stability')
+  end
+
   def test_recorded_untrippable_gates_are_still_untrippable
     # If a fix makes one of these fire, delete its entry — the guard now works.
     UNTRIPPABLE.each_key do |(id, name)|
