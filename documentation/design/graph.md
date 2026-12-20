@@ -87,7 +87,7 @@ A compiled graph implements `#call`, so it can be a node. Persistence modes are 
 | `:thread` | state persists across calls under the same subgraph namespace |
 | `:none` | stateless/ephemeral; interrupts and crash resume unavailable |
 
-No subgraph creates its own backend implicitly; parent and child share the top-level checkpointer, lease family, and effect journal under deterministic namespaces. Interrupts bubble as typed task results.
+No subgraph creates its own backend implicitly; parent and child share the top-level checkpointer, lease family, and effect journal under deterministic namespaces. Interrupts bubble as typed task results, except under `call_many`, where a child that pauses fails its parent with a `ConfigurationError`.
 
 ## Checkpoints as immutable Data
 
