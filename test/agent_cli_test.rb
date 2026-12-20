@@ -108,6 +108,10 @@ class AgentCLITest < Minitest::Test
         assert_equal [0, []], [status, built], verb
         assert_includes out.string, "Usage: tamoz [global-options] [subcommand] [options] [ARGS]"
       end
+
+      unchecked = ["--session-dir", session_dir, "--root", workspace, "--check", "t=true", "ask", "--help"]
+      assert_equal 0, Tamoz::Agent::CLI.run(unchecked, out: StringIO.new, err: StringIO.new, env: {},
+                                                       model_factory: ->(_options) { flunk "built a model" })
     end
   end
 

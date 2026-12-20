@@ -430,7 +430,7 @@ module Tamoz
         option = words.find { |word| @parser.option?(word) }
         if option
           raise OptionParser::InvalidOption,
-                "#{option} (options go before the verb; text after a bare -- is always task text)"
+                "#{option} (options go before the verb; to send it as task text, quote the task or put it after a bare --)"
         end
 
         value = (words + argv.drop(words.length + 1)).join(' ').strip
