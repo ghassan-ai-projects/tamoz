@@ -191,7 +191,9 @@ class SQLiteEffectJournalTest < Minitest::Test
 
           assert_equal completed, writer.effects.complete(**attempt, **receipt)
           assert_raises(Tamoz::CheckpointConflictError) do
-            writer.effects.complete(**attempt, status: receipt.fetch(:status), result: {"reply" => "résumé"})
+            writer.effects.complete(**attempt, **receipt.transform_values do |v|
+              v.is_a?(Hash) ? v.merge("more" => "é") : v
+            end)
           end
         end
       end
