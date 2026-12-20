@@ -153,7 +153,7 @@ start a session here or follow its "never push" lines; current rules are in `AGE
 | Phase | Status | Acceptance (abridged) |
 |---|---|---|
 | Q0 Measure honestly | **COMPLETE** (2026-08-06) | `docs/code-quality-baseline.json` + `docs/CODE_QUALITY.md` committed; deterministic regeneration script; prod vs tests vs generated classified separately |
-| Q1 Ratcheting gates | **COMPLETE** (2026-08-06) | `rake quality:*` + `quality` aggregate; ci includes the fast ratchets (rubocop gate, reek drift, enola); ratchet verified live (reek caught 8 new smells); net-zero RuboCop debt added |
+| Q1 Ratcheting gates | **COMPLETE** (2026-08-06) | `rake quality:*` + `quality` aggregate; ci then included the fast ratchets (rubocop gate, reek drift, enola), but since 2026-08-11 `rake ci` runs only `quality:architecture`, which skips itself without enola, and the pipeline runs RuboCop beside `rake ci`, never `ci_full`; ratchet verified live (reek caught 8 new smells); net-zero RuboCop debt added |
 | Q2 Characterize hotspots | **CLI COMPLETE** (dea4396); remaining: session_nodes, profile, toolbox, checkpoint_store, compiled | characterization + failure-path tests per hotspot; mutation-proven |
 | Q3 Extract by responsibility | **IN PROGRESS** — CLI slice 1 done (d10e945); next: approval adapter, then parser/commands/factory/renderer | one responsibility per slice; target architectures in charter |
 | Q4 Remove accidental complexity | pending | Data values, codec centralization, no banned abstractions |
