@@ -133,11 +133,11 @@ module Tamoz
         # Every presented target folds into the key: one approval must cover
         # exactly the paths the human saw, so a second, unseen target forces
         # a fresh ask.
-        request.targets.map { |target| path_root(target) }.uniq.sort
+        request.targets.map { |target| path_root(target, request.workspace_root) }.uniq.sort
       end
 
-      def path_root(target)
-        component = target
+      def path_root(target, workspace_root)
+        component = workspace_root ? target.delete_prefix("#{workspace_root}/") : target
         component = component.delete_prefix('/') while component.start_with?('/')
         component.split('/').first
       end

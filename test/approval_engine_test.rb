@@ -59,7 +59,7 @@ class ApprovalEngineTest < Minitest::Test
 
           absent = eng.build_request(tool: 'read_file', argv: [], targets: ['only-here.txt'], effect_class: :bounded,
                                      session_id: 's1', workspace_root: workspace)
-          assert_equal [File.join(workspace, 'only-here.txt')], absent.targets
+          assert_equal [File.join(File.realpath(workspace), 'only-here.txt')], absent.targets
         end
       end
     end
@@ -466,5 +466,25 @@ class ApprovalEngineTest < Minitest::Test
     assert_equal 'engine.grant_hit', next_decision.rule_id
 
     assert_equal 1, eng.grant_store.size
+  end
+
+  def test_workspace_write_session_grant_covers_one_top_level_folder_of_the_workspace
+    eng = build_engine(profile: 'review')
+    eng.bind_session('s1')
+    Dir.mktmpdir do |workspace|
+      %w[docs src].each { |folder| Dir.mkdir(File.join(workspace, folder)) }
+      %w[docs/a.md src/b.rb Gemfile].each { |path| File.write(File.join(workspace, path), 'x') }
+      write = lambda do |path|
+        eng.decide(eng.build_request(tool: 'apply_patch', argv: [path, 'x', 'y'], targets: [path],
+                                     effect_class: :bounded, session_id: 's1', workspace_root: workspace))
+      end
+      first = write.call('docs/a.md')
+      eng.resolve(decision_id: first.id, answer: :approve, scope: :session)
+
+      assert_equal :ask, write.call('src/b.rb').verdict
+      assert_equal :ask, write.call('Gemfile').verdict
+      assert_equal 'engine.grant_hit', write.call('docs/deep/b.md').rule_id
+      assert_equal({ verb: 'write', target_root: ['docs'] }, first.grant_offer.key)
+    end
   end
 end
