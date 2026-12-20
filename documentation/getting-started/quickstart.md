@@ -18,14 +18,14 @@ rbenv exec bundle install
 
 ## 2. Verify the gate
 
-The whole test suite must be green before you trust anything else:
+The everyday gate must be green before you trust anything else:
 
 ```bash
 rbenv exec bundle exec rake ci
 ```
 
 `rake ci` runs design validation, a syntax pass over every source file, and the
-test suite.
+fast test set.
 
 ## 3. Configure a model
 

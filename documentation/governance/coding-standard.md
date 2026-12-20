@@ -40,7 +40,7 @@ Every slice is gated by:
 
 You may not weaken a gate, scorecard, invariant, or test to obtain a pass.
 
-**Where each gate runs.** CI runs only `rake ci`: no RuboCop or reek, and `quality:architecture`
+**Where each gate runs.** CI runs RuboCop and `rake ci`: no reek or `ci_full`, and `quality:architecture`
 skips itself without enola. Those three are checked only by the local run.
 A rule that only a reviewer can catch is a rule that will be broken; prefer
 moving it into the gate over restating it here.

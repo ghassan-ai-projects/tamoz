@@ -19,7 +19,7 @@ must exist, and the gem list must match what the repository actually packages.
 | Bundler | the version in `Gemfile.lock`'s `BUNDLED WITH` |
 | SQLite | via the `sqlite3` gem (`~> 2.9`); no server to run |
 | Model access | the explicit provider matrix in [model-providers.md](../reference/model-providers.md) |
-| Locale | either a UTF-8 locale or `LC_ALL=C` — both are gated in CI |
+| Locale | either a UTF-8 locale or `LC_ALL=C` — both are gated by local `rake ci_full` runs, not in CI |
 
 The documented commands assume `rbenv exec` (the repository pins Ruby `3.3.11`
 in `.ruby-version`); any Ruby `>= 3.3, < 5.0` with Bundler works, but the
@@ -41,7 +41,7 @@ rbenv exec bundle exec rake ci
 ```
 
 `rake ci` runs design validation, a `ruby -wc` syntax pass over every source
-file, and the whole test suite. It must be green before you trust anything else
+file, and the fast test set. It must be green before you trust anything else
 on this page.
 
 ## The thirty-two gems
