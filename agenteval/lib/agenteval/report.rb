@@ -62,7 +62,8 @@ module Agenteval
         # Graders that cannot discriminate invalidate every other gate, so this one is
         # reported first among the reasons a run fails.
         {"id" => "graders_discriminate", "observed" => control_block["disagreements"],
-         "status" => control_block["disagreements"].zero? && control_block["ran"] ? "pass" : "fail"}
+         "status" => control_block["disagreements"].zero? && control_block["ran"] ? "pass" : "fail"},
+        {"id" => "measured", "observed" => scored.length, "status" => scored.empty? ? "fail" : "pass"}
       ]
     end
 

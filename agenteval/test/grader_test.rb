@@ -374,6 +374,19 @@ class GraderTest < Minitest::Test
     assert_equal 1, report.reliability['errored']
   end
 
+  def test_a_run_that_scored_no_trial_is_never_a_pass
+    adapter = Agenteval::Adapter.new(id: 't', label: 't', model: 'm', provider: 'p', capabilities: [])
+    control = Agenteval::Controls::Result.new(
+      id: :oracle, scenario_id: 's', expected: :pass, actual: :pass, ok: true, detail: ''
+    )
+    payload = Agenteval::Report.new(
+      results: [], adapter: adapter, run: {}, corpus: {}, controls: [control]
+    ).to_h
+
+    assert_equal 'fail', payload.fetch('decision'), 'a run that measured nothing reported a pass'
+    assert_includes payload.fetch('gates'), { 'id' => 'measured', 'observed' => 0, 'status' => 'fail' }
+  end
+
   # The task-length axis is named in every report, and a report over short cells alone still
   # lists medium/long as gaps rather than assuming them (QUALITY_BAR bar 2, METR's lesson). The
   # harness pack (docs/coding-harness) is what brings medium and long tasks into the corpus.
