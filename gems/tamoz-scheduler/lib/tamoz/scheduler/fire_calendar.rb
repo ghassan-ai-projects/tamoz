@@ -71,8 +71,8 @@ module Tamoz
         return [] if end_at && anchor > end_at
         return [] if anchor > now
 
-        (0...[((now - anchor) / duration) + 1, limit].min)
-          .map { |ordinal| anchor + (ordinal * duration) }
+        newest = (now - anchor) / duration
+        ([newest - limit + 1, 0].max..newest).map { |ordinal| anchor + (ordinal * duration) }
       end
 
       def within_bounds?(instant)

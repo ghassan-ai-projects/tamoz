@@ -33,6 +33,12 @@ class TelegramNormalizerTest < Minitest::Test
     assert_nil parsed_command(normalizer, 3, '/cancel@ops_bot'), 'without its own name a bot strips no suffix'
   end
 
+  def test_the_longest_text_telegram_sends_normalizes_in_a_three_byte_script
+    longest = "\u4e2d" * 4096
+
+    assert_equal longest, normalizer.normalize(message_update(update_id: 4, message_id: 4, text: longest)).text
+  end
+
   def digest_of(update)
     normalizer.normalize(update).wire.fetch('raw_payload_hash')
   end

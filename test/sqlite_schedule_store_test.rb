@@ -220,6 +220,27 @@ class SQLiteScheduleStoreTest < Minitest::Test
     end
   end
 
+  def test_an_interval_schedule_keeps_firing_past_the_scan_limit
+    with_engine do |store, _adapter, _checkpoints, _path|
+      anchor = 1_700_000_000
+      store.put_schedule(schedule(start_at: anchor))
+
+      fired = (0..70).map do |hour|
+        claimed = store.materialize_due(
+          now: anchor + (hour * 3_600), owner: "p", lease_for: 30, limit: 50, request_template:,
+          current_grant: {"scopes" => ["read"], "capabilities" => []}
+        )
+        claimed.each do |occurrence|
+          store.acknowledge_occurrence(occurrence.occurrence_id, execution_id: "e", fence: occurrence.fence)
+          store.complete_occurrence(occurrence.occurrence_id, execution_id: "e", status: :succeeded, evidence: {})
+        end
+        claimed.map(&:nominal_fire_at_utc)
+      end
+
+      assert_equal((0..70).map { |hour| [anchor + (hour * 3_600)] }, fired)
+    end
+  end
+
   # Interval schedule with a 1h cadence, polled at now = anchor + 3h. The due
   # window is [a, a+1h, a+2h, a+3h]; the misfire policy picks what enqueues.
   def test_misfire_skip_delivers_only_the_latest_and_records_older_skipped

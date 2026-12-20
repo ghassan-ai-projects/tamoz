@@ -233,6 +233,25 @@ class TamozTelegramTransportTest < Minitest::Test
     end
   end
 
+  NETWORK_FAILURES = [SocketError, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, Errno::EPIPE,
+                      OpenSSL::SSL::SSLError, EOFError].freeze
+
+  def client_whose_connection_fails_with(failure)
+    http = Object.new
+    http.define_singleton_method(:read_timeout=) { |_seconds| nil }
+    http.define_singleton_method(:request) { |*| raise failure }
+    Tamoz::Telegram::Client.new('test-token').tap { |client| client.define_singleton_method(:build_http) { http } }
+  end
+
+  def test_an_ordinary_network_failure_is_transient_on_a_read_and_ambiguous_on_a_send
+    NETWORK_FAILURES.each do |failure|
+      client = client_whose_connection_fails_with(failure)
+
+      assert_raises(Comms::TransientTransportError, failure.name) { client.call('getUpdates', {}, idempotent: true) }
+      assert_raises(Comms::AmbiguousDeliveryError, failure.name) { client.call('sendMessage', {}) }
+    end
+  end
+
   # 409 is the remote telling us another getUpdates (or a webhook) owns this
   # bot's update stream. `PollerConflictError` exists for exactly that; leaving
   # it as a generic CommsError means the one condition the type was defined for
