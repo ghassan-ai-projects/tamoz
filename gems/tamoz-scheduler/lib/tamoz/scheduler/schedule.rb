@@ -91,7 +91,7 @@ module Tamoz
       end
 
       # The due occurrence instants at/after `anchor` up to and including `now`
-      # (UTC epoch seconds), oldest first, at most `limit` (1 for `at`).
+      # (UTC epoch seconds), oldest first, the newest `limit` at most (1 for `at`).
       # `next_fire_at` answers "when does it fire next" for the poller's
       # horizon; `due_occurrences` is what `materialize_due` claims, including
       # catch-up after a pause or a crash. Misfire policy decides how many
