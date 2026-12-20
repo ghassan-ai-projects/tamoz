@@ -72,7 +72,8 @@ module Tamoz
           parser.on('--title TEXT', 'What happened, in a few words') { |value| settings[:title] = value }
           parser.on('--out DIR', 'Directory the postmortem files are written to') { |value| settings[:out] = value }
           parser.on('--since DURATION', 'Window, e.g. 30m, 24h, 7d (default 24h)') { |value| settings[:since] = value }
-          parser.on('--analysis FILE', 'A findings report from `tamoz investigate --json`') do |value|
+          parser.on('--analysis FILE',
+                    'A findings report: `data` of the last line of `tamoz --json investigate`') do |value|
             settings[:analysis] = value
           end
         end.parse!(argv)
